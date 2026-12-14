@@ -110,13 +110,49 @@ let bcvManual=false,bcvInfo='';
 
 try{const b=JSON.parse(localStorage.getItem('nohva_bcv')||'null');if(b&&b.rate>0){bcvRate=b.rate;bcvManual=!!b.manual;bcvInfo=b.info||'';}else bcvInfo='Tasa de ejemplo: conectando con el BCV…';}catch(e){}
 
-function applyRate(){q('current-bcv-display').innerText=`1 USD = ${bcvRate.toFixed(2)} Bs`;q('bcv-status').innerText=bcvInfo;try{localStorage.setItem('nohva_bcv',JSON.stringify({rate:bcvRate,manual:bcvManual,info:bcvInfo}))}catch(e){}updateKpis();refreshAll();renderInventoryTable();updateDesignPreview();renderPub();}
+function applyRate(){
+  const display=q('current-bcv-display'), status=q('bcv-status');
+  if(display) display.innerText=`1 USD = ${bcvRate.toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:4})} Bs`;
+  if(status) status.innerText=bcvInfo;
+  try{localStorage.setItem('nohva_bcv',JSON.stringify({rate:bcvRate,manual:bcvManual,info:bcvInfo}))}catch(e){}
+  updateKpis();
+  if(typeof refreshAll==='function') refreshAll();
+  if(typeof renderInventoryTable==='function') renderInventoryTable();
+  if(typeof updateDesignPreview==='function') updateDesignPreview();
+  if(typeof renderPub==='function') renderPub();
+}
 
-async function fetchBCV(force){if(bcvManual&&!force)return;if(force)bcvManual=false;q('bcv-status').innerText='Actualizando…';
- try{const r=await fetch('https://ve.dolarapi.com/v1/dolares/oficial',{cache:'no-store'});if(!r.ok)throw new Error(r.status);const d=await r.json(),v=+(d.promedio??d.venta??d.compra);if(!(v>0))throw new Error('dato');
-  const f=d.fechaActualizacion?new Date(d.fechaActualizacion):new Date();bcvRate=v;bcvInfo='BCV oficial · '+f.toLocaleString('es-VE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}
- catch(e){if(!localStorage.getItem('nohva_bcv'))bcvInfo='Sin conexión con el BCV: tasa de ejemplo, actualízala';else bcvInfo='Sin conexión. Usando la última tasa guardada';}
- applyRate();}
+async function fetchBCV(force){
+  if(bcvManual&&!force)return;
+  if(force)bcvManual=false;
+  const status=q('bcv-status');
+  if(status) status.innerText='Actualizando tasa oficial…';
+  try {
+    let rate=null, updated=null;
+    // Fuente primaria: DolarApi, con datos cuya fuente declarada es el BCV.
+    try {
+      const r=await fetch('https://ve.dolarapi.com/v1/dolares/oficial',{cache:'no-store'});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      const d=await r.json();
+      rate=+(d.promedio??d.venta??d.compra);
+      updated=d.fechaActualizacion?new Date(d.fechaActualizacion):new Date();
+      if(!(rate>0)) throw new Error('Tasa inválida');
+    } catch(primaryError) {
+      // Respaldo de solo lectura que publica la tasa obtenida del BCV.
+      const r=await fetch('https://bcv.today/api/v1/rate.json',{cache:'no-store'});
+      if(!r.ok) throw new Error('No fue posible consultar las fuentes oficiales');
+      const d=await r.json();
+      rate=+(d.USD);
+      updated=d.updated_at?new Date(d.updated_at):new Date((d.effective_date||d.date||'')+'T12:00:00');
+      if(!(rate>0)) throw new Error('Tasa de respaldo inválida');
+    }
+    bcvRate=rate;
+    bcvInfo='Tasa oficial BCV · '+(isNaN(updated.getTime())?'fecha no disponible':updated.toLocaleString('es-VE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}));
+  } catch(e) {
+    bcvInfo='No se pudo actualizar. Se conserva la última tasa guardada; verifica la conexión.';
+  }
+  applyRate();
+}
 
 async function promptChangeBCV(){const n=await uiPrompt('Escribe la tasa manual (Bs por USD). Déjala vacía para volver a la automática.',String(bcvRate),{title:'Tasa del dólar',inputmode:'decimal',ok:'Guardar'});if(n===null)return;if(n.trim()==='')return fetchBCV(true);const v=parseFloat(n.replace(',','.'));if(v>0){bcvRate=v;bcvManual=true;bcvInfo='Tasa manual';applyRate();}}
 
