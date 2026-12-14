@@ -9,14 +9,6 @@ const TAB_TITLES = {
   inventory: ['Inventario', 'Productos, stock y ganancia estimada'],
   design:    ['Estudio de diseño', 'Artes para redes con tu línea gráfica'],
   copies:    ['Publicaciones', 'Textos y vista previa en tiempo real'],
-  ads:       ['Anuncios con IA', 'Campañas optimizadas y programadas'],
-  schedule:  ['Programación', 'Calendario de publicaciones'],
-  inbox:     ['Inbox y respuestas', 'Respuestas humanas que cierran ventas'],
-  clients:   ['Clientes', 'Historial y seguimiento'],
-  finance:   ['Gastos y ganancia', 'Tu ganancia real'],
-  settings:  ['Ajustes y respaldo', 'Footer fijo y copias de seguridad'],
-  aidesign:  ['Diseñador con IA', 'Conversa con la IA y obtén tu arte'],
-  assistant: ['Asistente IA', 'Pregunta, calcula y envía reportes']
 };
 
 function switchTab(tabId) {
@@ -75,12 +67,10 @@ function themeIcon() {
 
 /* Arranque de la plataforma (se ejecuta una sola vez al cargar la página) */
 function init() {
-  // 1. Pintar inventario, ventas, dashboard, anuncios y programación
+  // 1. Pintar inventario, ventas y dashboard
   renderInventoryTable();
   renderSalesTable();
   renderDashboardSummaryBlocks();
-  renderAds();
-  renderWeeklySchedule();
   populateProductSelects();
   updateDesignPreview();
 
@@ -108,9 +98,6 @@ function init() {
   renderInventoryTable();
   fetchBCV(false);
 
-  // 6. Asistente de IA
-  q('as-chips').innerHTML = ['Resumen de ventas y ganancia','¿Qué productos debo reabastecer?','Calcula cuánto gano si vendo todo el stock','Mis mejores clientes','Envía a Shannon un reporte del inventario con poco stock'].map(c => `<button class="btn2" onclick="asSend(this.innerText)">${c}</button>`).join('');
-  renderRefs(); renderProvs();
   switchTab('dashboard');
 }
 window.onload = async function(){
@@ -123,7 +110,6 @@ window.onload = async function(){
       document.body.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:#0f172a;color:#fff;font-family:Inter,Arial,sans-serif"><section style="max-width:520px;text-align:center"><h1 style="font-size:24px;font-weight:700;margin-bottom:12px">Acceso de empleado en preparación</h1><p style="color:#cbd5e1;line-height:1.6">Estamos terminando la conexión segura de ventas, inventario y abonos por usuario. Por seguridad, esta versión anterior todavía no habilita el acceso de empleados.</p><p style="color:#94a3b8;margin-top:12px">Contacta a un propietario para más información.</p><button onclick="window.nohvaSupabase.auth.signOut().then(()=>location.replace(\'../login.html\'))" style="margin-top:20px;padding:10px 16px;border-radius:8px;background:#4f46e5;color:white">Cerrar sesión</button></section></main>';
       return;
     }
-    await window.NohvaAI.refreshStatus().then(providers=>{cfg.provs=providers;}).catch(()=>{});
     init();
   } catch (error) {
     console.error('No se pudo iniciar Nohva Platform:', error);
