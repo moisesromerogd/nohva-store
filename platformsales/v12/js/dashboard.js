@@ -1,3 +1,21 @@
+function renderDashboardKpis() {
+  const el = document.getElementById('dashboard-kpis');
+  if (!el) return;
+  const revenue = sales.reduce((a, s) => a + (+s.amountUSD || 0), 0);
+  const costs = sales.reduce((a, s) => a + itemsOf(s).reduce((b, i) => b + (prod(i.product).costUSD || 0) * i.qty, 0), 0);
+  const expensesTotal = expenses.reduce((a, e) => a + (+e.amt || 0), 0);
+  const profit = revenue - costs - expensesTotal;
+  const pending = sales.reduce((a, s) => a + (+s.balance || 0), 0);
+  const units = products.reduce((a, p) => a + (+p.stock || 0), 0);
+  const card = (label, value, note, color) => `<div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl shadow-lg"><p class="text-xs font-medium text-slate-400">${label}</p><p class="text-2xl font-bold mt-2 ${color}">${value}</p><p class="text-[11px] text-slate-500 mt-1">${note}</p></div>`;
+  el.innerHTML =
+    card('Ventas registradas', money(revenue), `${sales.length} operaciones · ${(revenue * bcvRate).toLocaleString('es-VE',{maximumFractionDigits:2})} Bs`, 'text-white') +
+    card('Gastos del negocio', money(expensesTotal), 'Gastos registrados', 'text-amber-300') +
+    card('Ganancia neta estimada', money(profit), 'Ventas − costo de mercancía − gastos', profit >= 0 ? 'text-emerald-400' : 'text-rose-400') +
+    card('Por cobrar', money(pending), 'Saldos pendientes de clientes', pending > 0 ? 'text-amber-300' : 'text-white') +
+    card('Unidades disponibles', units.toLocaleString('es-VE'), `${products.length} productos en inventario`, 'text-cyan-300');
+}
+
 /* ============================================================
    DASHBOARD: indicadores, resumen, alerta de stock y refresco general
    ============================================================ */
@@ -13,6 +31,7 @@ function updateKpis() {
 }
 
 function renderDashboardSummaryBlocks() {
+  renderDashboardKpis();
   // Recent Sales Block
   const recentSalesContainer = document.getElementById('dash-recent-sales');
   recentSalesContainer.innerHTML = '';
