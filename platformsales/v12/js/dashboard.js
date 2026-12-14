@@ -22,19 +22,23 @@ function renderDashboardKpis() {
 
 
 function updateKpis() {
-  const totalUSD = sales.reduce((acc, s) => acc + s.amountUSD, 0);
+  const totalUSD = sales.reduce((acc, s) => acc + (+s.amountUSD || 0), 0);
   const totalBs = totalUSD * bcvRate;
-  document.getElementById('kpi-usd').innerText = `$${totalUSD.toFixed(2)}`;
-  document.getElementById('kpi-bs').innerText = `${totalBs.toFixed(2)} Bs`;
-  document.getElementById('kpi-orders').innerText = `${sales.length} Pedidos`;
-  document.getElementById('sales-count-badge').innerText = sales.length;
+  const usd = document.getElementById('kpi-usd');
+  const bs = document.getElementById('kpi-bs');
+  const orders = document.getElementById('kpi-orders');
+  const badge = document.getElementById('sales-count-badge');
+  if (usd) usd.innerText = money(totalUSD);
+  if (bs) bs.innerText = totalBs.toLocaleString('es-VE',{maximumFractionDigits:2}) + ' Bs';
+  if (orders) orders.innerText = sales.length + ' Pedidos';
+  if (badge) badge.innerText = sales.length;
 }
 
 function renderDashboardSummaryBlocks() {
   renderDashboardKpis();
   // Recent Sales Block
   const recentSalesContainer = document.getElementById('dash-recent-sales');
-  recentSalesContainer.innerHTML = '';
+  if (!recentSalesContainer) return;\n  recentSalesContainer.innerHTML = '';
   sales.slice(0, 3).forEach(s => {
     recentSalesContainer.innerHTML += `
       <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/60 border border-slate-800">
@@ -55,28 +59,31 @@ function renderDashboardSummaryBlocks() {
     `;
   });
 
-  // Scheduled Posts Preview Block
-  const scheduleContainer = document.getElementById('dash-schedule-preview');
-  scheduleContainer.innerHTML = `
-    <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-950/60 border border-slate-800">
-      <div class="flex items-center space-x-2.5">
-        <span class="px-1.5 py-0.5 rounded text-[9px] bg-amber-500/20 text-amber-300 font-bold uppercase">Reels</span>
-        <span class="text-xs text-slate-200 font-medium">Lanzamiento Reloj Pro Max</span>
-      </div>
-      <span class="text-[10px] text-slate-400">Hoy, 6:00 PM</span>
-    </div>
-    <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-950/60 border border-slate-800">
-      <div class="flex items-center space-x-2.5">
-        <span class="px-1.5 py-0.5 rounded text-[9px] bg-blue-500/20 text-blue-300 font-bold uppercase">FB Post</span>
-        <span class="text-xs text-slate-200 font-medium">Promo Audífonos Wireless</span>
-      </div>
-      <span class="text-[10px] text-slate-400">Mañana, 11:00 AM</span>
-    </div>
-  `;
+  // Recent expenses
+  const expensesContainer = document.getElementById('dash-expenses-preview');
+  if (expensesContainer) {
+    const recentExpenses = [...expenses].sort((a,b) => String(b.date||'').localeCompare(String(a.date||''))).slice(0,3);
+    expensesContainer.innerHTML = recentExpenses.length ? recentExpenses.map(e => `
+      <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-950/60 border border-slate-800">
+        <span class="text-xs text-slate-200">${e.name || e.desc || e.category || 'Gasto registrado'}</span>
+        <strong class="text-xs text-amber-300">${money(e.amt)}</strong>
+      </div>`).join('') : '<p class="text-xs text-slate-500">Todavía no hay gastos registrados.</p>';
+  }
+
+  // Pending customer balances
+  const pendingContainer = document.getElementById('dash-pending-preview');
+  if (pendingContainer) {
+    const pendingSales = sales.filter(s => (+s.balance || 0) > 0.004).slice(0,3);
+    pendingContainer.innerHTML = pendingSales.length ? pendingSales.map(s => `
+      <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-950/60 border border-slate-800">
+        <span class="text-xs text-slate-200">${s.client || 'Cliente'}</span>
+        <strong class="text-xs text-amber-300">${money(s.balance)}</strong>
+      </div>`).join('') : '<p class="text-xs text-slate-500">No hay saldos pendientes por cobrar.</p>';
+  }
 
   // Low Inventory Alerts Block
   const inventoryAlertsContainer = document.getElementById('dash-inventory-alerts');
-  inventoryAlertsContainer.innerHTML = '';
+  if (!inventoryAlertsContainer) return;\n  inventoryAlertsContainer.innerHTML = '';
   const lowStockProds = products.filter(p => p.stock <= 2);
   
   if(lowStockProds.length === 0) {
