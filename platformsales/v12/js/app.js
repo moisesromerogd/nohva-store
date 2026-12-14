@@ -39,15 +39,6 @@ function switchTab(tabId) {
   if (tabId === 'design') drawMain();
   if (tabId === 'copies') renderPub();
   if (tabId === 'inventory') renderInventoryTable();
-  if (tabId === 'aidesign') {
-    renderRefs();
-    if (!q('ad2-chat').children.length) aiDesignReset();
-    if (!q('ad2-name').value && q('ad2-prod').value) aiProdChange();
-  }
-  if (tabId === 'assistant' && !q('as-chat').children.length) asReset();
-  if (tabId === 'settings') {
-    q('ai-contacts').value = cfg.contacts; q('ai-auto').checked = cfg.autoSend;
-  }
 
   // En el celular, cerrar el menú lateral y subir al inicio
   document.getElementById('side').classList.remove('open');
@@ -71,6 +62,7 @@ function init() {
   renderInventoryTable();
   renderSalesTable();
   renderDashboardSummaryBlocks();
+  ['dash-ads-preview','dash-schedule-preview'].forEach(id=>{const el=q(id);if(el)el.closest('.bg-slate-900\\/80')?.remove();});
   populateProductSelects();
   updateDesignPreview();
 
