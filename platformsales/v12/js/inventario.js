@@ -21,7 +21,7 @@ function filterInventoryTable(){renderInventoryTable();}
 function clearInvFilters(){['iv-q','iv-cat','iv-st','iv-from','iv-to'].forEach(i=>q(i).value='');renderInventoryTable();}
 
 function renderInventoryTable(){const body=q('inventory-table-body');if(!body)return;
- const cats=[...new Set(products.map(p=>p.category))].sort(),cv=q('iv-cat').value;
+ const cats=[...new Set([...categories.map(c=>c.name),...products.map(p=>p.category)])].sort(),cv=q('iv-cat').value;
  q('iv-cat').innerHTML='<option value="">Todas</option>'+cats.map(c=>`<option ${c===cv?'selected':''}>${esc(c)}</option>`).join('');
  const b=q('inv-count-badge');if(b)b.innerText=products.length;
  const inv=products.reduce((a,p)=>a+p.stock*p.costUSD,0),val=products.reduce((a,p)=>a+p.stock*p.priceUSD,0),units=products.reduce((a,p)=>a+p.stock,0);
@@ -68,12 +68,22 @@ async function restockProduct(id){const p=products.find(x=>x.id===id);if(!p)retu
 
 let EDIT=null,PF_IMG='';
 
-const nextId=()=>'PROD-'+String(Math.max(0,...products.map(p=>+(String(p.id).match(/(\d+)$/)||[0,0])[1]))+1).padStart(2,'0');
+function categoryPrefix(name){const c=categories.find(x=>x.name===name);return c?c.code:'PROD';}
+function nextId(category){const prefix=categoryPrefix(category);const nums=products.filter(p=>String(p.id).startsWith(prefix+'-')).map(p=>+(String(p.id).match(/(\\d+)$/)||[0,0])[1]);return prefix+'-'+String(Math.max(0,...nums)+1).padStart(3,'0');}
+function renderCategoryOptions(selected=''){const s=q('pf-cat');if(!s)return;s.innerHTML='<option value="">Selecciona una categoría</option>'+categories.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+' ('+esc(c.code)+')</option>').join('');s.value=selected||'';}
+function updateNewProductCode(){if(!EDIT){q('pf-id').value=nextId(q('pf-cat').value);}}
+function openCategories(){renderCategories();const m=q('modal-categories');m.classList.remove('hidden');m.classList.add('flex');}
+function closeCategories(){const m=q('modal-categories');m.classList.add('hidden');m.classList.remove('flex');}
+function renderCategories(){const box=q('category-list');if(!box)return;box.innerHTML=categories.map((c,i)=>'<div class="flex items-center justify-between gap-2 border-b pb-2" style="border-color:var(--line)"><div><b style="color:var(--text)">'+esc(c.name)+'</b><p class="text-xs" style="color:var(--muted)">Prefijo '+esc(c.code)+'</p></div><div class="flex gap-1"><button class="btn2" onclick="editCategory('+i+')">Editar</button><button class="btn2" onclick="deleteCategory('+i+')" style="color:var(--bad)">Eliminar</button></div></div>').join('')||'<p class="text-xs" style="color:var(--muted)">Aún no hay categorías.</p>';}
+function saveCategory(){const name=q('cat-name').value.trim(),code=q('cat-code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!name||!code)return uiAlert('Escribe el nombre y el prefijo de la categoría.','warning');if(categories.some(c=>c.name.toLowerCase()===name.toLowerCase()))return uiAlert('Ya existe una categoría con ese nombre.','warning');if(categories.some(c=>c.code===code))return uiAlert('Ese prefijo ya está en uso.','warning');categories.push({name,code});localStorage.setItem('nohva_categories',JSON.stringify(categories));q('cat-name').value=q('cat-code').value='';renderCategories();renderInventoryTable();renderCategoryOptions(name);}
+function editCategory(i){const c=categories[i],name=prompt('Nombre de la categoría:',c.name);if(name===null)return;const code=prompt('Prefijo del código:',c.code);if(code===null)return;const n=name.trim(),k=code.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!n||!k)return alert('Nombre y prefijo son obligatorios.');if(categories.some((x,j)=>j!==i&&(x.name.toLowerCase()===n.toLowerCase()||x.code===k)))return alert('El nombre o prefijo ya está en uso.');const old=c.name;categories[i]={name:n,code:k};products.forEach(p=>{if(p.category===old)p.category=n;});localStorage.setItem('nohva_categories',JSON.stringify(categories));renderCategories();renderInventoryTable();renderCategoryOptions(n);}
+async function deleteCategory(i){const c=categories[i],used=products.some(p=>p.category===c.name);if(used)return uiAlert('Esta categoría tiene productos asociados. Reasigna esos productos antes de eliminarla.','warning');if(!(await uiConfirm('¿Eliminar la categoría '+c.name+'?',{title:'Eliminar categoría',ok:'Eliminar',danger:true})))return;categories.splice(i,1);localStorage.setItem('nohva_categories',JSON.stringify(categories));renderCategories();renderInventoryTable();renderCategoryOptions();}
+
 
 function openProd(id){EDIT=id||null;const p=id?products.find(x=>x.id===id):null;
  q('pf-title').innerText=p?'Editar producto':'Agregar producto';
- q('pf-cats').innerHTML=[...new Set(products.map(x=>x.category))].map(c=>`<option value="${esc(c)}">`).join('');
- q('pf-id').value=p?p.id:nextId();q('pf-id').disabled=!!p;q('pf-name').value=p?p.name:'';q('pf-cat').value=p?p.category:'';
+ renderCategoryOptions(p?p.category:'');
+ q('pf-id').value=p?p.id:nextId(categories[0]?.name);q('pf-id').disabled=!!p;q('pf-name').value=p?p.name:'';
  q('pf-cost').value=p?p.costUSD:'';q('pf-price').value=p?p.priceUSD:'';q('pf-stock').value=p?p.stock:'';q('pf-date').value=p?p.createdAt:todayS();
  PF_IMG=p?p.img:'';q('pf-url').value=PF_IMG.startsWith('data:')?'':PF_IMG;q('pf-del').classList.toggle('hidden',!p);pfPrev();
  const m=q('modal-prod');m.classList.remove('hidden');m.classList.add('flex');}
@@ -89,6 +99,7 @@ function pfFile(e){const f=e.target.files[0];if(!f)return;loadImg(f,im=>{const k
 
 async function saveProd(e){e.preventDefault();const id=q('pf-id').value.trim(),name=q('pf-name').value.trim();
  if(!EDIT&&products.some(p=>p.id===id))return alert('Ya existe un producto con ese ID.');
+ if(!q('pf-cat').value)return uiAlert('Selecciona una categoría.','warning');
  const o={id,name,category:q('pf-cat').value.trim(),costUSD:+q('pf-cost').value,priceUSD:+q('pf-price').value,stock:parseInt(q('pf-stock').value,10)||0,img:PF_IMG,createdAt:q('pf-date').value||todayS()};
  if(o.priceUSD<o.costUSD&&!(await uiConfirm('El precio de venta es menor que el costo.\n¿Guardar de todas formas?',{title:'Precio menor al costo',ok:'Guardar igual'})))return;
  if(EDIT){const p=products.find(x=>x.id===EDIT);if(p.name!==o.name){sales.forEach(s=>{itemsOf(s).forEach(i=>{if(i.product===p.name)i.product=o.name});normalizeSale(s);});posts.forEach(s=>{if(s.prod===p.name)s.prod=o.name});}Object.assign(p,o);}else products.unshift(o);
