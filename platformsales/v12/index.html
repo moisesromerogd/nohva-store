@@ -16,7 +16,11 @@
 <script src="js/ai-gateway.js"></script>
 <script src="js/tailwind-config.js"></script>
 <script>try{var t=localStorage.getItem('nohva_theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="css/estilos.css"></head>
+<link rel="stylesheet" href="css/estilos.css"><style>
+#tab-ads,#tab-schedule,#tab-inbox,#tab-aidesign,#tab-assistant{display:none!important}
+#tab-dashboard [id="dash-ads-preview"],#tab-dashboard [id="dash-schedule-preview"]{display:none!important}
+#tab-dashboard [id="dash-ads-preview"],#tab-dashboard [id="dash-schedule-preview"]{min-height:0}
+</style></head>
 <body class="h-full font-sans antialiased">
 
   <!-- MAIN WRAPPER -->
@@ -57,7 +61,7 @@
             <span id="inv-count-badge" class="text-[10px] bg-slate-800 px-2 py-0.5 rounded-full text-slate-300 font-mono">4</span>
           </button>
 
-          <p class="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-4 mb-2">Marketing & IA</p>
+          <p class="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-4 mb-2">Diseño y publicaciones</p>
 
           <button onclick="switchTab('design')" id="nav-design" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-slate-800/60">
             <div class="flex items-center space-x-3">
@@ -74,30 +78,14 @@
             </div>
           </button>
 
-          <button onclick="switchTab('ads')" id="nav-ads" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-slate-800/60">
-            <div class="flex items-center space-x-3">
-              <i class="fa-solid fa-rectangle-ad w-5 text-amber-400"></i>
-              <span>Anuncios Automáticos</span>
-            </div>
-            <span class="text-xs bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full font-mono">3</span>
-          </button>
+          
 
-          <button onclick="switchTab('schedule')" id="nav-schedule" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-slate-800/60">
-            <div class="flex items-center space-x-3">
-              <i class="fa-solid fa-calendar-days w-5 text-blue-400"></i>
-              <span>Programación Semanal</span>
-            </div>
-          </button>
+          
 
-          <button onclick="switchTab('inbox')" id="nav-inbox" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-slate-800/60">
-            <div class="flex items-center space-x-3">
-              <i class="fa-solid fa-comments w-5 text-teal-400"></i>
-              <span>Inbox & Chatbot IA</span>
-            </div>
-          </button>
-        <p class="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-4 mb-2">Inteligencia artificial</p>
-<button onclick="switchTab('aidesign')" id="nav-aidesign" class="nav-btn w-full flex items-center px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60"><i class="fa-solid fa-wand-magic-sparkles w-5 mr-3"></i>Diseñador con IA</button>
-<button onclick="switchTab('assistant')" id="nav-assistant" class="nav-btn w-full flex items-center px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60"><i class="fa-solid fa-robot w-5 mr-3"></i>Asistente IA</button>
+          
+        
+
+
 <p class="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-4 mb-2">Gestión</p>
 <button onclick="switchTab('clients')" id="nav-clients" class="nav-btn w-full flex items-center px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60"><i class="fa-solid fa-users w-5 text-sky-400 mr-3"></i>Clientes</button>
 <button onclick="switchTab('finance')" id="nav-finance" class="nav-btn w-full flex items-center px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60"><i class="fa-solid fa-sack-dollar w-5 text-lime-400 mr-3"></i>Gastos y ganancia</button>
@@ -164,51 +152,7 @@
           
           <!-- DUAL CURRENCY & KPI CARDS -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl relative overflow-hidden shadow-lg">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-400">Total Ventas ($ USD)</span>
-                <span class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center text-sm">
-                  <i class="fa-solid fa-dollar-sign"></i>
-                </span>
-              </div>
-              <p class="text-2xl font-bold font-display text-white mt-2" id="kpi-usd">$1,245.00</p>
-              <p class="text-[11px] text-emerald-400 mt-1 flex items-center">
-                <i class="fa-solid fa-arrow-trend-up mr-1"></i> +24.5% este mes
-              </p>
-            </div>
-
-            <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl relative overflow-hidden shadow-lg">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-400">Total Ventas (Bs)</span>
-                <span class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-sm">
-                  <i class="fa-solid fa-money-bill-wave"></i>
-                </span>
-              </div>
-              <p class="text-2xl font-bold font-display text-white mt-2" id="kpi-bs">45,442.50 <span class="text-xs font-normal text-slate-400">Bs</span></p>
-              <p class="text-[11px] text-slate-400 mt-1">Calculado a Tasa BCV Oficial</p>
-            </div>
-
-            <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl relative overflow-hidden shadow-lg">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-400">Pedidos Concretados</span>
-                <span class="w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center text-sm">
-                  <i class="fa-solid fa-circle-check"></i>
-                </span>
-              </div>
-              <p class="text-2xl font-bold font-display text-white mt-2" id="kpi-orders">38 Pedidos</p>
-              <p class="text-[11px] text-cyan-400 mt-1">Origen principal: Instagram & WhatsApp</p>
-            </div>
-
-            <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl relative overflow-hidden shadow-lg">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-400">ROI Anuncios (Ads)</span>
-                <span class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center text-sm">
-                  <i class="fa-solid fa-chart-line"></i>
-                </span>
-              </div>
-              <p class="text-2xl font-bold font-display text-amber-400 mt-2">4.2x ROAS</p>
-              <p class="text-[11px] text-slate-400 mt-1">$15.00/día en Meta Ads</p>
-            </div>
+            
           </div>
 
           <!-- SUMMARY BLOCKS GRID -->
@@ -326,7 +270,7 @@
    <div><span class="lbl">Ingreso desde</span><input id="iv-from" type="date" class="inp" onchange="filterInventoryTable()"></div>
    <div><span class="lbl">Ingreso hasta</span><input id="iv-to" type="date" class="inp" onchange="filterInventoryTable()"></div>
   </div>
-  <div class="flex items-center justify-between gap-2"><div class="flex items-center gap-3"><button class="btn2" onclick="clearInvFilters()">Limpiar filtros</button><span id="iv-count" class="text-xs" style="color:var(--muted)"></span></div><div class="flex items-center gap-2"><div class="flex gap-1" role="group" aria-label="Vista del inventario"><button id="iv-v-list" class="btn" onclick="setInvView('list')" title="Vista en lista"><i class="fa-solid fa-list mr-1"></i>Lista</button><button id="iv-v-grid" class="btn2" onclick="setInvView('grid')" title="Vista en mosaico"><i class="fa-solid fa-table-cells-large mr-1"></i>Mosaico</button></div><button class="btn" onclick="openProd()"><i class="fa-solid fa-plus mr-1"></i>Agregar producto</button></div></div>
+  <div class="flex items-center justify-between gap-2"><div class="flex items-center gap-3"><button class="btn2" onclick="clearInvFilters()">Limpiar filtros</button><button class="btn2" onclick="openCategories()">Administrar categorías</button><span id="iv-count" class="text-xs" style="color:var(--muted)"></span></div><div class="flex items-center gap-2"><div class="flex gap-1" role="group" aria-label="Vista del inventario"><button id="iv-v-list" class="btn" onclick="setInvView('list')" title="Vista en lista"><i class="fa-solid fa-list mr-1"></i>Lista</button><button id="iv-v-grid" class="btn2" onclick="setInvView('grid')" title="Vista en mosaico"><i class="fa-solid fa-table-cells-large mr-1"></i>Mosaico</button></div><button class="btn" onclick="openProd()"><i class="fa-solid fa-plus mr-1"></i>Agregar producto</button></div></div>
  </div>
  <div id="inv-list-wrap" class="card p-0 overflow-x-auto"><table class="tbl"><thead><tr><th>Foto</th><th>ID</th><th>Producto</th><th>Categoría</th><th>Costo real</th><th>Precio venta</th><th>Stock</th><th>Vendidas</th><th>Ganancia aprox.</th><th></th></tr></thead><tbody id="inventory-table-body"></tbody></table></div>
  <div id="inv-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3" style="display:none"></div>
@@ -471,12 +415,7 @@
  <h3 class="font-display font-bold text-white pt-3">Respaldo de datos</h3>
  <p class="text-xs text-slate-400">Tus datos se guardan en este navegador. Descarga un respaldo cada semana.</p>
  <div class="flex gap-2"><button class="btn2" onclick="exportData()">Descargar respaldo</button><label class="btn2 cursor-pointer">Restaurar<input type="file" accept=".json" class="hidden" onchange="importData(event)"></label></div>
-</div><div class="card space-y-3 max-w-2xl"><h3 class="font-display font-bold text-white">Conexión con la IA</h3>
- <p class="text-xs" style="color:var(--muted)">La conexión segura con OpenAI y Gemini se administra desde Supabase. Las claves API nunca se guardan en este navegador.</p>
- <div class="text-xs" style="color:var(--muted)">Proveedores: OpenAI (ChatGPT) y Gemini. Grok y Claude aparecerán como no disponibles hasta completar su integración.</div>
- <div><span class="lbl">Contactos para reportes (uno por línea: Nombre, correo)</span><textarea id="ai-contacts" rows="3" class="inp" placeholder="Shannon, correo@ejemplo.com"></textarea></div>
- <label class="flex items-center gap-2 text-xs" style="color:var(--text2)"><input type="checkbox" id="ai-auto">Enviar reportes sin pedirme confirmación</label>
- <div class="flex flex-wrap items-center gap-2"><button class="btn" onclick="saveAI()">Guardar</button><button class="btn2" onclick="testAI()">Probar conexión</button><span id="ai-status" class="text-xs" style="color:var(--muted)"></span></div></div>
+</div></div>
 </section>
 
 
@@ -710,7 +649,7 @@
   <div class="flex gap-3 items-center"><img id="pf-img" class="w-24 h-24 rounded-xl object-cover" style="background:var(--surface2)" onerror="this.style.visibility='hidden'" onload="this.style.visibility='visible'"><div class="space-y-2 flex-1"><label class="btn2 inline-block cursor-pointer">Subir foto<input type="file" accept="image/*" class="hidden" onchange="pfFile(event)"></label><input id="pf-url" class="inp" placeholder="o pega el enlace de una imagen" oninput="pfUrl()"></div></div>
   <div class="grid grid-cols-2 gap-3">
    <div><span class="lbl">ID</span><input id="pf-id" class="inp" required></div>
-   <div><span class="lbl">Categoría</span><input id="pf-cat" list="pf-cats" class="inp" required><datalist id="pf-cats"></datalist></div>
+   <div><span class="lbl">Categoría</span><select id="pf-cat" class="inp" required onchange="updateNewProductCode()"></select></div>
    <div class="col-span-2"><span class="lbl">Nombre del producto</span><input id="pf-name" class="inp" required></div>
    <div><span class="lbl">Costo real (USD)</span><input id="pf-cost" type="number" step="0.01" min="0" class="inp" required oninput="pfPrev()"></div>
    <div><span class="lbl">Precio de venta (USD)</span><input id="pf-price" type="number" step="0.01" min="0" class="inp" required oninput="pfPrev()"></div>
@@ -722,6 +661,10 @@
  </form></div>
 
 
+
+
+<!-- MODAL ADMINISTRAR CATEGORÍAS -->
+<div id="modal-categories" class="fixed inset-0 z-[60] bg-slate-950/80 hidden items-center justify-center p-4"><div class="card w-full max-w-lg space-y-4" style="max-height:90vh;overflow-y:auto"><div class="flex items-center justify-between"><h3 class="font-display font-bold text-white text-lg">Administrar categorías</h3><button class="btn2" onclick="closeCategories()">Cerrar</button></div><p class="text-xs" style="color:var(--muted)">Crea categorías y define su prefijo para generar códigos internos automáticamente.</p><div class="grid grid-cols-5 gap-2"><div class="col-span-3"><span class="lbl">Nombre</span><input id="cat-name" class="inp" placeholder="Ej. Tecnología"></div><div class="col-span-2"><span class="lbl">Prefijo</span><input id="cat-code" class="inp" maxlength="5" placeholder="TEC"></div></div><button class="btn w-full" onclick="saveCategory()">Agregar categoría</button><div id="category-list" class="space-y-2"></div></div></div>
 
   <!-- LOGIC SCRIPT -->
   <!-- Lógica de la plataforma (el orden importa: datos primero, app al final) -->
