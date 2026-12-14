@@ -62,7 +62,7 @@ function init() {
   renderInventoryTable();
   renderSalesTable();
   renderDashboardSummaryBlocks();
-  ['dash-ads-preview','dash-schedule-preview'].forEach(id=>{const el=q(id);if(el)el.closest('.bg-slate-900\\/80')?.remove();});
+  ['dash-ads-preview','dash-schedule-preview'].forEach(id=>{const el=q(id);if(el)el.parentElement?.remove();});
   populateProductSelects();
   updateDesignPreview();
 
