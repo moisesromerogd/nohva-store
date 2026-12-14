@@ -38,7 +38,8 @@ function renderDashboardSummaryBlocks() {
   renderDashboardKpis();
   // Recent Sales Block
   const recentSalesContainer = document.getElementById('dash-recent-sales');
-  if (!recentSalesContainer) return;\n  recentSalesContainer.innerHTML = '';
+  if (!recentSalesContainer) return;
+  recentSalesContainer.innerHTML = '';
   sales.slice(0, 3).forEach(s => {
     recentSalesContainer.innerHTML += `
       <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/60 border border-slate-800">
@@ -83,7 +84,8 @@ function renderDashboardSummaryBlocks() {
 
   // Low Inventory Alerts Block
   const inventoryAlertsContainer = document.getElementById('dash-inventory-alerts');
-  if (!inventoryAlertsContainer) return;\n  inventoryAlertsContainer.innerHTML = '';
+  if (!inventoryAlertsContainer) return;
+  inventoryAlertsContainer.innerHTML = '';
   const lowStockProds = products.filter(p => p.stock <= 2);
   
   if(lowStockProds.length === 0) {
