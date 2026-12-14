@@ -92,9 +92,11 @@ function init() {
   switchTab('dashboard');
 }
 window.onload = async function(){
+  let sessionValidated = false;
   try {
     const auth = await window.nohvaRequireSession();
     if (!auth) return;
+    sessionValidated = true;
     // The legacy v12 business modules still use browser localStorage.
     // Until role-filtered Supabase data is fully integrated, employees must not enter this UI.
     if (auth.profile.role !== 'owner') {
@@ -103,7 +105,12 @@ window.onload = async function(){
     }
     init();
   } catch (error) {
-    console.error('No se pudo iniciar Nohva Platform:', error);
-    alert('No se pudo validar tu sesión. Inicia sesión nuevamente.');
+    console.error(sessionValidated ? 'La sesión es válida, pero falló el arranque de Nohva Platform:' : 'No se pudo validar la sesión de Nohva Platform:', error);
+    const detail = error && error.message ? String(error.message) : 'Error desconocido';
+    if (sessionValidated) {
+      alert('Tu sesión fue validada, pero ocurrió un error al cargar la plataforma: ' + detail + '. No cambies tu contraseña; comparte este mensaje para corregir el módulo que falla.');
+    } else {
+      alert('No se pudo validar tu sesión: ' + detail + '. Verifica el acceso o vuelve a iniciar sesión.');
+    }
   }
 };
