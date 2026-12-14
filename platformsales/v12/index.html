@@ -18,8 +18,7 @@
 <script>try{var t=localStorage.getItem('nohva_theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="css/estilos.css"><style>
 #tab-ads,#tab-schedule,#tab-inbox,#tab-aidesign,#tab-assistant{display:none!important}
-#tab-dashboard [id="dash-ads-preview"],#tab-dashboard [id="dash-schedule-preview"]{display:none!important}
-#tab-dashboard [id="dash-ads-preview"],#tab-dashboard [id="dash-schedule-preview"]{min-height:0}
+#tab-ads,#tab-schedule,#tab-inbox,#tab-aidesign,#tab-assistant{display:none!important}
 </style></head>
 <body class="h-full font-sans antialiased">
 
@@ -168,28 +167,28 @@
               <div class="space-y-3" id="dash-recent-sales"></div>
             </div>
 
-            <!-- Anuncios Activos Summary -->
+            <!-- Resumen de gastos -->
             <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4">
               <div class="flex items-center justify-between">
                 <h3 class="font-display font-bold text-sm text-white flex items-center">
-                  <i class="fa-solid fa-bullhorn text-amber-400 mr-2"></i>
-                  Anuncios Activos (Meta & TikTok Ads)
+                  <i class="fa-solid fa-wallet text-amber-400 mr-2"></i>
+                  Gastos recientes
                 </h3>
-                <button onclick="switchTab('ads')" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium">Gestionar Ads <i class="fa-solid fa-chevron-right text-[10px]"></i></button>
+                <button onclick="switchTab('finance')" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium">Ver gastos <i class="fa-solid fa-chevron-right text-[10px]"></i></button>
               </div>
-              <div class="space-y-3" id="dash-ads-preview"></div>
+              <div class="space-y-2.5" id="dash-expenses-preview"></div>
             </div>
 
-            <!-- Próximas Publicaciones Programadas -->
+            <!-- Cuentas por cobrar -->
             <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4">
               <div class="flex items-center justify-between">
                 <h3 class="font-display font-bold text-sm text-white flex items-center">
-                  <i class="fa-solid fa-calendar-check text-blue-400 mr-2"></i>
-                  Próximas Publicaciones Programadas
+                  <i class="fa-solid fa-hand-holding-dollar text-indigo-400 mr-2"></i>
+                  Cuentas por cobrar
                 </h3>
-                <button onclick="switchTab('schedule')" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium">Ver Calendario <i class="fa-solid fa-chevron-right text-[10px]"></i></button>
+                <button onclick="switchTab('sales')" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium">Ver ventas <i class="fa-solid fa-chevron-right text-[10px]"></i></button>
               </div>
-              <div class="space-y-2.5" id="dash-schedule-preview"></div>
+              <div class="space-y-2.5" id="dash-pending-preview"></div>
             </div>
 
             <!-- Alertas Rápidas de Inventario Bajo -->
