@@ -6,6 +6,9 @@
 
 let bcvRate = 36.50;
 
+let categories = [{name:'Tecnología',code:'TEC'},{name:'Belleza',code:'BEL'},{name:'Calzado',code:'CAL'},{name:'Accesorios',code:'ACC'}];
+try{const savedCats=JSON.parse(localStorage.getItem('nohva_categories')||'null');if(Array.isArray(savedCats)&&savedCats.length)categories=savedCats;}catch(e){}
+
 let products = [
   { id: 'PROD-01', name: 'Reloj Inteligente Pro Max', category: 'Tecnología', costUSD: 18.00, priceUSD: 35.00, stock: 8, img: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&auto=format&fit=crop&q=80' },
   { id: 'PROD-02', name: 'Audífonos Bluetooth Wireless', category: 'Tecnología', costUSD: 10.00, priceUSD: 22.50, stock: 15, img: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&auto=format&fit=crop&q=80' },
