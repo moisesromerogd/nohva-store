@@ -16,7 +16,7 @@ Deno.serve(async(req)=>{
   const {data:actor,error:actorError}=await caller.from("platform_profiles").select("role,active").eq("user_id",authData.user.id).single();
   if(actorError||actor?.role!=="owner"||actor?.active!==true)return json({error:"Tu perfil no tiene autorización de propietario."},403);
   const payload=await req.json(),password=typeof payload?.password==="string"?payload.password:"";
-  if(password.length<12||password.length>128)return json({error:"La contraseña debe tener entre 12 y 128 caracteres."},400);
+  if(password.length<8||password.length>128)return json({error:"La contraseña debe tener entre 8 y 128 caracteres."},400);
   const admin=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
   const {data:users,error:listError}=await admin.auth.admin.listUsers({page:1,perPage:1000});
   if(listError)return json({error:"No se pudo localizar la cuenta de Shannon."},500);
