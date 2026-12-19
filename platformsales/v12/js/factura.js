@@ -25,10 +25,10 @@ function invoiceHTML(s) {
   };
   const payments=pays.map(payBlock).join('')+(noDetail>0.004?'<div class="item"><div class="muted">Cobro registrado · '+esc(s.method)+'</div><div class="row"><b>Pagado en $</b><b>'+usd(noDetail)+'</b></div></div>':'');
   return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Factura '+esc(s.id)+'</title><style>'+
-  '@page{size:58mm auto;margin:4mm}*{box-sizing:border-box}html,body{margin:0;padding:0}body{width:'+INV_WIDTH_MM+'mm;max-width:'+INV_WIDTH_MM+'mm;font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;color:#202033;line-height:1.35;background:#fff}.head{background:#202033;color:#fff;padding:2.5mm 2mm;border-radius:1.5mm;text-align:center;margin-bottom:2mm}.logo{display:block;margin:0 auto 1.5mm;max-width:30mm;max-height:12mm;object-fit:contain}.name{font-size:10pt;font-weight:800;letter-spacing:.2px}.muted{font-size:6.3pt;color:#666}.head .muted{color:#e4e4ef}.center{text-align:center}.bold{font-weight:700}.rule{border:0;border-top:1px dashed #a7a7b7;margin:2mm 0}.row{display:flex;justify-content:space-between;gap:2mm}.item{margin:1.5mm 0}.product{font-weight:700;margin-bottom:.4mm}.section{font-size:7pt;font-weight:800;letter-spacing:.6px;color:#5145df;margin:1mm 0}.summary{background:#f3f2fb;border:1px solid #e1dff4;border-radius:1.5mm;padding:2mm;margin-top:1mm}.total{font-size:10pt;font-weight:800;color:#28234f}.due{border:1px solid #d99c32;background:#fff9ed;border-radius:1.5mm;padding:2mm;margin-top:2mm}.paid{color:#08785e;font-weight:800;margin-top:2mm}.foot{font-size:6pt;color:#666;text-align:center;margin-top:2mm}.no-break{break-inside:avoid}'+
+  '@page{size:58mm 160mm;margin:4mm}*{box-sizing:border-box}html,body{margin:0;padding:0}body{width:'+INV_WIDTH_MM+'mm;max-width:'+INV_WIDTH_MM+'mm;font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;color:#202033;line-height:1.35;background:#fff}.logo-wrap{width:100%;background:#fff;text-align:center;padding:1mm 0 2mm}.logo{display:block;margin:0 auto;max-width:38mm;max-height:20mm;object-fit:contain;background:#fff}.head{background:#202033;color:#fff;padding:2.5mm 2mm;border-radius:1.5mm;text-align:center;margin-bottom:2mm}.name{font-size:10pt;font-weight:800;letter-spacing:.2px}.muted{font-size:6.3pt;color:#666}.head .muted{color:#e4e4ef}.center{text-align:center}.bold{font-weight:700}.rule{border:0;border-top:1px dashed #a7a7b7;margin:2mm 0}.row{display:flex;justify-content:space-between;gap:2mm}.item{margin:1.5mm 0}.product{font-weight:700;margin-bottom:.4mm}.section{font-size:7pt;font-weight:800;letter-spacing:.6px;color:#5145df;margin:1mm 0}.summary{background:#f3f2fb;border:1px solid #e1dff4;border-radius:1.5mm;padding:2mm;margin-top:1mm}.total{font-size:10pt;font-weight:800;color:#28234f}.due{border:1px solid #d99c32;background:#fff9ed;border-radius:1.5mm;padding:2mm;margin-top:2mm}.paid{color:#08785e;font-weight:800;margin-top:2mm}.foot{font-size:6pt;color:#666;text-align:center;margin-top:2mm}.no-break{break-inside:avoid}'+
   '@media screen{body{margin:0 auto;padding:0}}@media print{html,body{width:'+INV_WIDTH_MM+'mm!important;margin:0!important;padding:0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}'+
   '</style></head><body>'+
-  '<header class="head">'+(logo?'<img class="logo" src="'+logo+'" alt="Nohva Store">':'')+'<div class="name">'+esc(inv.name||'Nohva Store')+'</div>'+(inv.addr?'<div class="muted">'+esc(inv.addr)+'</div>':'')+(inv.rif?'<div class="muted">RIF: '+esc(inv.rif)+'</div>':'')+'</header>'+
+  (logo?'<div class="logo-wrap"><img class="logo" src="'+logo+'" alt="Logo Nohva Store"></div>':'')+'<header class="head"><div class="name">'+esc(inv.name||'Nohva Store')+'</div>'+(inv.addr?'<div class="muted">'+esc(inv.addr)+'</div>':'')+(inv.rif?'<div class="muted">RIF: '+esc(inv.rif)+'</div>')+'</header>'+
   '<div class="center bold">COMPROBANTE DE VENTA</div><div class="center bold">N° '+esc(s.id)+'</div>'+
   '<div class="row"><span>Fecha</span><span>'+esc(when)+'</span></div><div class="row"><span>Cliente</span><b>'+esc(s.client)+'</b></div>'+
   '<hr class="rule"><div class="section">PRODUCTOS</div>'+items+
@@ -50,6 +50,14 @@ function printInvoice(id){
   fr.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
   document.body.appendChild(fr);
   const d=fr.contentWindow.document;d.open();d.write(invoiceHTML(s));d.close();
-  const go=()=>{fr.contentWindow.focus();fr.contentWindow.print();};
-  const img=d.querySelector('img');if(img&&!img.complete)img.onload=img.onerror=()=>setTimeout(go,150);else setTimeout(go,250);
+  const go=()=>{
+    const win=fr.contentWindow, body=d.body;
+    // Calculate the ticket height: Chromium does not honor an automatic @page height.
+    const px=body.getBoundingClientRect().height||body.scrollHeight;
+    const mm=Math.max(75,Math.ceil(px*25.4/96+8));
+    const style=d.querySelector('style');
+    if(style)style.textContent=style.textContent.replace(/@page\{[^}]+\}/,'@page{size:58mm '+mm+'mm;margin:4mm}');
+    win.focus();win.print();
+  };
+  const img=d.querySelector('img');if(img&&!img.complete)img.onload=img.onerror=()=>setTimeout(go,180);else setTimeout(go,300);
 }
