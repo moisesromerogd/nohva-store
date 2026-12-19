@@ -8,7 +8,7 @@ window.resetShannonOwnerPassword = async function () {
   if (!session?.user || (session.user.email || "").toLowerCase() !== "moises@nohvastore.com" || !window.nohvaIsOwner?.()) {
     say("Acceso denegado. Solo Moisés puede realizar este cambio.", true); return;
   }
-  if (password.length < 12 || password.length > 128) { say("Usa una contraseña de entre 12 y 128 caracteres.", true); return; }
+  if (password.length < 8 || password.length > 128) { say("Usa una contraseña de entre 8 y 128 caracteres.", true); return; }
   if (password !== confirm) { say("Las contraseñas no coinciden.", true); return; }
   if (!window.confirm("¿Restablecer la contraseña de shannon@nohvastore.com? La contraseña anterior dejará de funcionar.")) return;
   say("Actualizando contraseña…");
