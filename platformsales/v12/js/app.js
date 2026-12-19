@@ -35,6 +35,7 @@ function switchTab(tabId) {
 
   // Lo que cada pestaña necesita pintar al abrirse
   if (tabId === 'clients') renderClients();
+  if (tabId === 'notes') loadPrivateNotes();
   if (tabId === 'finance') renderFinance();
   if (tabId === 'design') drawMain();
   if (tabId === 'copies') renderPub();
@@ -104,6 +105,7 @@ window.onload = async function(){
       return;
     }
     init();
+    nohvaGuardOwnerElements();
   } catch (error) {
     console.error(sessionValidated ? 'La sesión es válida, pero falló el arranque de Nohva Platform:' : 'No se pudo validar la sesión de Nohva Platform:', error);
     const detail = error && error.message ? String(error.message) : 'Error desconocido';
