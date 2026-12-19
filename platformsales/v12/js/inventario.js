@@ -146,6 +146,7 @@ async function deleteProductGalleryImage(imageId){
  const {error}=await db.from('platform_product_images').delete().eq('id',imageId);
  if(error)return uiAlert('No se pudo eliminar la fotografía: '+error.message,'error');
  if(image.storage_path){const {error:storageError}=await db.storage.from('nohva-product-images').remove([image.storage_path]);if(storageError)uiAlert('La referencia se eliminó, pero el archivo quedó en Storage: '+storageError.message,'warning');}
+ if(image.is_primary){const current=products.find(x=>x.id===EDIT);if(current){current.img='';PF_IMG='';q('pf-url').value='';pfPrev();save();}}
  await loadProductGallery(EDIT);
  let primary=PF_GALLERY.find(x=>x.is_primary),p=products.find(x=>x.id===EDIT);
  if(image.is_primary&&PF_GALLERY.length&&!primary){const next=PF_GALLERY[0];const {error:promoteError}=await db.from('platform_product_images').update({is_primary:true}).eq('id',next.id);if(!promoteError){next.is_primary=true;primary=next;}}
@@ -154,7 +155,7 @@ async function deleteProductGalleryImage(imageId){
 }
 function useProductGalleryImageInStudio(imageId){
  const image=PF_GALLERY.find(x=>x.id===imageId);if(!image)return;
- if(typeof setStudioProductImage==='function')setStudioProductImage(image.url,products.find(x=>x.id===EDIT)?.name||'Producto');
+ const p=products.find(x=>x.id===EDIT);if(typeof setStudioProductImage==='function'){closeProd();switchTab('design');if(p){q('design-prod-select').value=p.id;S.title=p.name;S.priceVal=p.priceUSD;syncS();}setStudioProductImage(image.url,p?.name||'Producto');}
  else uiAlert('El Estudio de diseño no está disponible en este momento.','warning');
 }
 
