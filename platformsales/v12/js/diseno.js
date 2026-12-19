@@ -303,6 +303,25 @@ NOHVA_TEMPLATE_GROUPS[4].items.push(
  {name:'Colección natural',tag:'BELLEZA & CUIDADO',layout:'minimal',mode:'white',bg:'#f0fdf4',acc:'#15803d',title:'RITUAL DE\nBIENESTAR',sub:'Cuida de ti, todos los días',badge:'CARE',cta:'Descubre la línea'}
 );
 
+
+/* Cada tarjeta muestra una miniatura distinta según su composición. */
+function nohvaTemplatePreview(t){
+ const bg=t.bg,acc=t.acc,ink=t.mode==='white'?'#172033':'#fff',layout=t.layout||'classic';
+ const photo=(style)=>'<div style="'+style+';background:linear-gradient(135deg,#dbeafe,#94a3b8 48%,#e2e8f0);border:1px solid rgba(255,255,255,.55);box-shadow:0 5px 14px rgba(0,0,0,.18)"></div>';
+ let deco='';
+ if(layout==='split')deco=photo('position:absolute;right:8%;top:23%;width:36%;height:48%;border-radius:10px');
+ else if(layout==='editorial')deco=photo('position:absolute;left:10%;right:10%;bottom:12%;height:28%;border-radius:8px');
+ else if(layout==='frame')deco='<i style="position:absolute;inset:7%;border:2px solid '+acc+';pointer-events:none"></i>'+photo('position:absolute;left:20%;right:20%;top:36%;height:34%;border-radius:50%');
+ else if(layout==='minimal')deco=photo('position:absolute;left:17%;right:17%;top:33%;height:39%;border-radius:50% 50% 12px 12px');
+ else if(layout==='grid')deco='<div style="position:absolute;left:10%;right:10%;bottom:12%;height:27%;display:grid;grid-template-columns:repeat(3,1fr);gap:4px">'+[1,2,3].map(()=>'<i style="background:rgba(255,255,255,.28);border:1px solid '+acc+'"></i>').join('')+'</div>';
+ else if(layout==='bold')deco='<i style="position:absolute;left:-15%;top:52%;width:130%;height:24%;transform:rotate(-18deg);background:'+acc+';opacity:.65"></i>'+photo('position:absolute;left:24%;right:24%;top:28%;height:35%;border-radius:8px');
+ else if(layout==='center')deco='<i style="position:absolute;left:20%;right:20%;top:23%;height:48%;border:5px solid '+acc+';border-radius:50%;opacity:.55"></i>';
+ else if(layout==='diagonal')deco='<i style="position:absolute;right:-10%;top:0;width:65%;height:100%;background:'+acc+';opacity:.22;clip-path:polygon(50% 0,100% 0,100% 100%,0 100%)"></i>'+photo('position:absolute;right:9%;bottom:12%;width:42%;height:29%;transform:rotate(5deg);border-radius:8px');
+ else deco=photo('position:absolute;left:25%;right:25%;bottom:12%;height:24%;border-radius:9px');
+ const titleWidth=layout==='split'?'52%':'84%';
+ return '<div class="relative overflow-hidden p-3 flex flex-col" style="aspect-ratio:4/5;background:'+bg+';isolation:isolate"><div style="position:absolute;inset:0;background:linear-gradient(145deg,transparent 35%,'+acc+'55);z-index:-1"></div>'+deco+'<span class="text-[8px] tracking-widest font-bold relative" style="color:'+acc+'">NOHVA STORE</span><div class="relative mt-auto mb-auto" style="width:'+titleWidth+';z-index:2"><div class="font-black leading-tight text-sm whitespace-pre-line" style="color:'+ink+'">'+t.title+'</div><div class="text-[8px] mt-2" style="color:'+ink+';opacity:.8">'+t.sub+'</div></div>'+(t.badge?'<span class="self-start rounded-full px-2 py-1 text-[8px] font-black relative" style="background:'+acc+';color:#07111f;z-index:2">'+t.badge+'</span>':'')+'</div>';
+}
+
 let NOHVA_TEMPLATE_FILTER='all';
 function renderNohvaTemplateLibrary(){
  const root=q('tab-design'); if(!root||q('nohva-template-library'))return;
@@ -312,7 +331,7 @@ function renderNohvaTemplateLibrary(){
  const filters=[{id:'all',name:'Todas'}].concat(NOHVA_TEMPLATE_GROUPS.map(g=>({id:g.id,name:g.name})));
  q('nohva-template-filters').innerHTML=filters.map(f=>'<button class="'+(f.id===NOHVA_TEMPLATE_FILTER?'btn':'btn2')+'" onclick="setNohvaTemplateFilter(\''+f.id+'\')">'+f.name+'</button>').join('');
  const groups=NOHVA_TEMPLATE_GROUPS.filter(g=>NOHVA_TEMPLATE_FILTER==='all'||g.id===NOHVA_TEMPLATE_FILTER);
- q('nohva-template-groups').innerHTML=groups.map(g=>'<section class="card space-y-3"><div class="flex items-center gap-2"><i class="fa-solid '+g.icon+' text-cyan-400"></i><div><h4 class="text-sm font-bold text-white">'+g.name+'</h4><p class="text-[11px]" style="color:var(--muted)">'+g.desc+'</p></div></div><div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">'+g.items.map((t,i)=>'<button class="nohva-template-card text-left rounded-xl overflow-hidden border border-slate-700 hover:border-cyan-400 transition" onclick="useNohvaTemplate(\''+g.id+'\','+i+')"><div class="p-3 flex flex-col justify-between text-center" style="aspect-ratio:4/5;background:linear-gradient(145deg,'+t.bg+','+t.bg+' 55%, '+t.acc+')"><span class="text-[9px] tracking-widest font-bold" style="color:'+t.acc+'">NOHVA STORE</span><div><div class="font-black leading-tight text-sm sm:text-base whitespace-pre-line" style="color:'+(t.mode==='white'?'#172033':'#fff')+'">'+t.title+'</div><div class="text-[9px] mt-2" style="color:'+(t.mode==='white'?'#475569':'#e2e8f0')+'">'+t.sub+'</div></div><span class="self-center rounded-full px-2 py-1 text-[9px] font-black" style="background:'+t.acc+';color:#07111f">'+(t.badge||'NOHVA')+'</span></div><div class="p-2 bg-slate-950"><div class="text-xs font-semibold text-white">'+t.name+'</div><div class="text-[10px] text-slate-400">'+t.tag+'</div><div class="text-[10px] text-cyan-300 mt-1">Usar plantilla →</div></div></button>').join('')+'</div></section>').join('');
+ q('nohva-template-groups').innerHTML=groups.map(g=>'<section class="card space-y-3"><div class="flex items-center gap-2"><i class="fa-solid '+g.icon+' text-cyan-400"></i><div><h4 class="text-sm font-bold text-white">'+g.name+'</h4><p class="text-[11px]" style="color:var(--muted)">'+g.desc+'</p></div></div><div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">'+g.items.map((t,i)=>'<button class="nohva-template-card text-left rounded-xl overflow-hidden border border-slate-700 hover:border-cyan-400 transition" onclick="useNohvaTemplate(\\''+g.id+'\\','+i+')">'+nohvaTemplatePreview(t)+'<div class="p-2 bg-slate-950"><div class="text-xs font-semibold text-white">'+t.name+'</div><div class="text-[10px] text-slate-400">'+t.tag+'</div><div class="text-[10px] text-cyan-300 mt-1">Usar plantilla →</div></div></button>').join('')+'</div></section>').join('');
 }
 function setNohvaTemplateFilter(id){NOHVA_TEMPLATE_FILTER=id;const root=q('nohva-template-library');if(root)root.remove();renderNohvaTemplateLibrary();}
 function useNohvaTemplate(groupId,index){
