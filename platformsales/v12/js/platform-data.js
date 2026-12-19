@@ -104,7 +104,101 @@
       .order('created_at', { ascending: true }));
   }
 
+
+  async function listInventory() {
+    requireSession();
+    const rows = await unwrap(client()
+      .from('platform_inventory')
+      .select('id,name,category,stock,sale_price_usd,image_url,gallery,active,created_at,updated_at')
+      .eq('active', true)
+      .order('name'));
+    let costs = [];
+    if (window.nohvaIsOwner && window.nohvaIsOwner()) {
+      costs = await unwrap(client().from('platform_inventory_costs').select('product_id,cost_usd'));
+    }
+    const byId = new Map((costs || []).map(row => [row.product_id, Number(row.cost_usd) || 0]));
+    return (rows || []).map(row => ({
+      id: row.id, name: row.name, category: row.category || '',
+      stock: Number(row.stock) || 0, priceUSD: Number(row.sale_price_usd) || 0,
+      costUSD: byId.get(row.id) || 0, img: row.image_url || '',
+      gallery: Array.isArray(row.gallery) ? row.gallery : [],
+      createdAt: row.created_at ? String(row.created_at).slice(0, 10) : '',
+      active: row.active !== false
+    }));
+  }
+
+  async function createSaleWithStock(sale) {
+    requireSession();
+    if (!sale || !Array.isArray(sale.items) || !sale.items.length) {
+      throw new Error('Agrega al menos un producto a la venta.');
+    }
+    const items = sale.items.map(item => ({
+      product_id: String(item.productId || ''),
+      product_name: String(item.productName || '').trim(),
+      quantity: Number(item.quantity),
+      unit_price_usd: Number(item.unitPriceUsd)
+    }));
+    if (items.some(item => !item.product_id || !item.product_name ||
+      !Number.isInteger(item.quantity) || item.quantity < 1 ||
+      !Number.isFinite(item.unit_price_usd) || item.unit_price_usd < 0)) {
+      throw new Error('Hay productos, cantidades o precios inválidos.');
+    }
+    const payment = sale.initialPayment ? {
+      amount_usd: Number(sale.initialPayment.amountUsd),
+      payment_method: String(sale.initialPayment.method || '').trim(),
+      amount_bs: sale.initialPayment.amountBs == null ? null : Number(sale.initialPayment.amountBs),
+      exchange_rate: sale.initialPayment.exchangeRate == null ? null : Number(sale.initialPayment.exchangeRate),
+      reference: sale.initialPayment.reference || null
+    } : null;
+    return unwrap(client().rpc('platform_create_sale_v2', {
+      p_client_name: sale.clientName || null,
+      p_client_phone: sale.clientPhone || null,
+      p_channel: sale.channel || null,
+      p_due_date: sale.dueDate || null,
+      p_notes: sale.notes || null,
+      p_items: items,
+      p_discount_usd: Number(sale.discountUsd) || 0,
+      p_delivery_usd: Number(sale.deliveryUsd) || 0,
+      p_initial_payment: payment
+    }));
+  }
+
+  async function upsertInventoryProduct(product) {
+    requireSession();
+    if (!window.nohvaIsOwner || !window.nohvaIsOwner()) {
+      throw new Error('Solo los propietarios pueden administrar el inventario.');
+    }
+    return unwrap(client().rpc('platform_inventory_upsert', {
+      p_id: String(product.id || '').trim(),
+      p_name: String(product.name || '').trim(),
+      p_category: String(product.category || '').trim(),
+      p_stock: Number(product.stock),
+      p_sale_price_usd: Number(product.priceUSD),
+      p_cost_usd: Number(product.costUSD),
+      p_image_url: product.img || null
+    }));
+  }
+
+  async function restockInventory(productId, quantity, reason) {
+    requireSession();
+    return unwrap(client().rpc('platform_restock_inventory', {
+      p_product_id: String(productId),
+      p_quantity: Number(quantity),
+      p_reason: reason || null
+    }));
+  }
+
+  async function deleteSale(saleId) {
+    requireSession();
+    return unwrap(client().rpc('platform_delete_sale', { p_sale_id: saleId }));
+  }
+
   window.NohvaData = Object.freeze({
+    listInventory,
+    createSaleWithStock,
+    upsertInventoryProduct,
+    restockInventory,
+    deleteSale,
     listSales,
     createSale,
     addPayment,
