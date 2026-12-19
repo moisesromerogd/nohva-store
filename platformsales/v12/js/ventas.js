@@ -233,7 +233,8 @@ function recalcSale() {
   const subtotal=saleSubtotal(), discount=saleDiscount(), total=saleTotal(), pi=document.getElementById('sale-paid');
   if(q('sale-subtotal')) q('sale-subtotal').innerText=money(subtotal);
   if(q('sale-discount-amount')) q('sale-discount-amount').innerText='-'+money(discount);
-  document.getElementById('sale-total-usd').innerText = '
+  document.getElementById('sale-total-usd').innerText = '$' + total.toFixed(2);
+  document.getElementById('sale-total-bs').innerText = (total * bcvRate).toFixed(2) + ' Bs';
   if (!salePaidTouched) pi.value = total.toFixed(2);
   const paid = Math.min(Math.max(parseFloat(pi.value) || 0, 0), total), bal = round2(total - paid);
   const line = document.getElementById('sale-balance-line');
