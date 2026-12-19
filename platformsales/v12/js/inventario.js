@@ -238,7 +238,7 @@ async function saveProd(e){
 async function delProd(){
  const p=products.find(x=>x.id===EDIT);if(!p)return;
  const v=sold(p).u;
- if(!(await uiConfirm(`Se archivará "${p.name}".`+(v?\`\nSus ${v} ventas se conservan en el historial.\`:''),{title:'¿Archivar producto?',ok:'Sí, archivar',danger:true})))return;
+ if(!(await uiConfirm(`Se archivará "${p.name}".`+(v?'\nSus '+v+' ventas se conservan en el historial.':''),{title:'¿Archivar producto?',ok:'Sí, archivar',danger:true})))return;
  try{
   await window.NohvaData.archiveInventoryProduct(p.id);
   const fresh=await window.NohvaData.loadPlatformData();
