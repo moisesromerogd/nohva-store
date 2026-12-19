@@ -18,7 +18,7 @@ Deno.serve(async(req)=>{
   if(authError||!authData.user)return json({error:"La sesión no es válida."},401);
   if((authData.user.email||"").toLowerCase()!=="moises@nohvastore.com")return json({error:"Solo Moisés puede restablecer esta contraseña."},403);
   const {data:actor,error:actorError}=await caller.from("platform_profiles").select("role,active").eq("user_id",authData.user.id).single();
-  if(actorError||actor?.role!=="owner"||actor?.active!==true)return json({error:"Tu perfil no tiene autorización de propietario."},403);
+  if(actorError||actor?.role!=="superadmin"||actor?.active!==true)return json({error:"Tu perfil no tiene autorización de superadmin."},403);
   const payload=await req.json(),password=typeof payload?.password==="string"?payload.password:"";
   if(password.length<8||password.length>128)return json({error:"La contraseña debe tener entre 8 y 128 caracteres."},400);
   const admin=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
