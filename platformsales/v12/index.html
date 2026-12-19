@@ -290,8 +290,7 @@
 <div class="grid lg:grid-cols-[360px_1fr] gap-4">
  <div class="space-y-3">
   <div class="card space-y-3">
-   <div><span class="lbl">Producto</span><select id="design-prod-select" class="inp" onchange="autoFillDesignFromInventory()"></select></div>
-   <label class="btn2 inline-block cursor-pointer"><i class="fa-solid fa-image mr-1"></i>Subir foto del producto<input type="file" accept="image/*" class="hidden" onchange="loadPhoto(event)"></label>
+   <div class="space-y-2"><div><span class="lbl">Foto del diseño</span><select id="design-prod-select" class="inp" onchange="autoFillDesignFromInventory()"><option value="">Seleccionar foto desde inventario…</option></select></div><div class="flex flex-wrap gap-2"><label class="btn2 inline-block cursor-pointer"><i class="fa-solid fa-upload mr-1"></i>Subir foto desde mi equipo<input type="file" accept="image/*" class="hidden" onchange="loadPhoto(event)"></label><button type="button" class="btn2" onclick="clearStudioPhoto()"><i class="fa-solid fa-xmark mr-1"></i>Quitar foto</button></div><div class="flex items-center gap-3"><img id="d-photo-thumb" class="hidden w-16 h-16 rounded-lg object-cover border border-slate-600" alt="Foto seleccionada"><span id="d-photo-source" class="text-xs text-slate-400">Puedes elegir una foto del inventario o subir una propia.</span></div></div>
    <div><span class="lbl">Estilo de arte</span><div id="d-modes" class="grid grid-cols-3 gap-2"></div></div>
   </div>
   <div id="d-groups" class="space-y-3"></div>
