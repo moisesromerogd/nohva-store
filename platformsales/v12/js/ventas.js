@@ -286,50 +286,50 @@ function closeNewSaleModal() {
 
 async function handleNewSaleSubmit(e) {
   e.preventDefault();
-  const items = saleLines.filter(l => l.product && l.qty > 0).map(l => ({ product: l.product, qty: l.qty, price: round2(l.price) }));
-  if (!items.length) return uiAlert('Agrega al menos un producto al pedido.', 'warning');
-  const subtotal=round2(items.reduce((a,i)=>a+i.qty*i.price,0));
-  const discount=saleDiscount(), delivery=saleDelivery(), productTotal=round2(subtotal-discount), total=round2(productTotal+delivery);
-  if(discount>0&&subtotal>0){items.forEach(i=>{i.originalPrice=i.price;i.price=round2(i.price*(productTotal/subtotal));});}
-  const rawPaid = Math.max(parseFloat(document.getElementById('sale-paid').value) || 0, 0);
-  const paid = round2(Math.min(rawPaid, total));
-  const balance = round2(total - paid);
-  let dueDate = '', dueLabel = '';
+  const selected = saleLines.filter(line => line.product && line.qty > 0);
+  if (!selected.length) return uiAlert('Agrega al menos un producto al pedido.', 'warning');
+  const subtotal = round2(selected.reduce((sum,line)=>sum+line.qty*line.price,0));
+  const discount = saleDiscount(), delivery = saleDelivery();
+  const total = round2(subtotal-discount+delivery);
+  if (discount < 0 || discount > subtotal || delivery < 0) return uiAlert('Revisa el descuento y el delivery.', 'warning');
+  const rawPaid = Math.max(parseFloat(q('sale-paid').value)||0,0);
+  const paid = round2(Math.min(rawPaid,total));
+  const balance = round2(total-paid);
+  let dueDate = '';
   if (balance > 0.004) {
-    const c = document.getElementById('sale-due-choice').value;
-    dueDate = dueFrom(c, document.getElementById('sale-due-date').value);
-    if (!dueDate) return uiAlert('Elige la fecha en que pagará el saldo pendiente.', 'warning');
-    dueLabel = DUE_LABELS[c];
+    const choice=q('sale-due-choice').value;
+    dueDate=dueFrom(choice,q('sale-due-date').value);
+    if(!dueDate)return uiAlert('Elige la fecha en que pagará el saldo pendiente.','warning');
   }
-  if (paid > 0 && !(await validatePayExtra('sale'))) return;
-  const need = {}; items.forEach(i => need[i.product] = (need[i.product] || 0) + i.qty);
-  const short = Object.keys(need).filter(n => { const p = products.find(x => x.name === n); return p && p.stock < need[n]; });
-  if (short.length && !(await uiConfirm('No hay stock suficiente de: ' + short.join(', ') + '.\n¿Registrar la venta de todas formas?', { title: 'Stock insuficiente', ok: 'Registrar igual' }))) return;
-
-  const method = paid > 0 ? document.getElementById('sale-pay-method').value : 'Sin pago aún';
-  const nextN = Math.max(1000, ...sales.map(s => parseInt(String(s.id).replace(/\D/g, '')) || 0)) + 1;
-  const s = {
-    id: `VEN-${nextN}`,
-    client: document.getElementById('sale-client-name').value.trim(),
-    phone: q('sale-client-phone')?.value.trim() || '', deliveryUSD:delivery, registeredBy: (window.nohvaGetProfile?.()?.display_name || ({moises:'Moisés',shannon:'Shannon'}[(window.nohvaGetSession?.()?.user?.email||'').split('@')[0].toLowerCase()] || 'Administrador')),
-    items, method, paid, dueDate, dueLabel, subtotalUSD:subtotal, discountUSD:discount, discountType:q('sale-discount-type').value, discountValue:+q('sale-discount-value').value||0,
-    channel: document.getElementById('sale-channel').value,
-    date: 'Justo ahora', created: isoLocal(new Date()), createdTime: nowHM(),
-    payments: paid > 0 ? [Object.assign({ amt: paid, date: isoLocal(new Date()), time: nowHM(), method }, readPayExtra('sale', paid, rawPaid > total + 0.004))] : []
+  if(paid>0 && !(await validatePayExtra('sale')))return;
+  const method=paid>0?q('sale-pay-method').value:'';
+  const extra=paid>0?readPayExtra('sale',paid,rawPaid>total+0.004):{};
+  const payload={
+    clientName:q('sale-client-name').value.trim(),
+    clientPhone:q('sale-client-phone')?.value.trim()||'',
+    channel:q('sale-channel').value,
+    dueDate:balance>0.004?dueDate:null,
+    items:selected.map(line=>{
+      const product=products.find(item=>item.name===line.product);
+      return {productId:product?.id,productName:line.product,quantity:line.qty,unitPriceUsd:round2(line.price)};
+    }),
+    discountUsd:discount,deliveryUsd:delivery,
+    initialPayment:paid>0?{amountUsd:paid,method,amountBs:extra.bs||null,exchangeRate:extra.rate||null,reference:extra.ref||null}:null
   };
-  normalizeSale(s);
-  sales.unshift(s);
-
-  Object.keys(need).forEach(n => { const p = products.find(x => x.name === n); if (p) p.stock = Math.max(0, p.stock - need[n]); });
-
-  closeNewSaleModal();
-  refreshAll();
-  renderInventoryTable();
-  const msg = [`${s.id} · ${s.client}`, ...(discount>0?[`Subtotal ${subtotal.toFixed(2)} · Descuento ${discount.toFixed(2)}`]:[]), ...(delivery>0?[`Delivery ${delivery.toFixed(2)}`]:[]), `Total ${s.amountUSD.toFixed(2)}`];
-  if (balance > 0.004) msg.push(`Saldo pendiente $${balance.toFixed(2)} · vence ${fmtD(dueDate)}`);
-  const act = await uiDialog({ type: 'success', title: '¡Venta realizada con éxito!', msg: msg.join('\n'), cancelValue: 'ok',
-    buttons: [{ text: 'Imprimir factura', value: 'print' }, { text: 'Listo', value: 'ok', primary: true }] });
-  if (act === 'print') printInvoice(s.id);
+  if(payload.items.some(item=>!item.productId))return uiAlert('Uno de los productos no está vinculado al inventario central. Actualiza la página e inténtalo de nuevo.','warning');
+  try {
+    await window.NohvaData.createSaleWithStock(payload);
+    const fresh=await window.NohvaData.loadPlatformData();
+    products=fresh.products;sales=fresh.sales;
+    const sale=sales[0];
+    closeNewSaleModal();populateProductSelects();refreshAll();renderInventoryTable();renderSalesTable();
+    const msg=[`${sale.id} · ${sale.client}`,...(discount>0?[`Subtotal ${subtotal.toFixed(2)} · Descuento ${discount.toFixed(2)}`]:[]),...(delivery>0?[`Delivery ${delivery.toFixed(2)}`]:[]),`Total ${sale.amountUSD.toFixed(2)}`];
+    if(sale.balance>0.004)msg.push(`Saldo pendiente $${sale.balance.toFixed(2)} · vence ${fmtD(dueDate)}`);
+    const action=await uiDialog({type:'success',title:'¡Venta realizada con éxito!',msg:msg.join('\n'),cancelValue:'ok',buttons:[{text:'Imprimir factura',value:'print'},{text:'Listo',value:'ok',primary:true}]});
+    if(action==='print')printInvoice(sale.id);
+  } catch(error) {
+    uiAlert('No se pudo registrar la venta: '+error.message,'warning');
+  }
 }
 
 /* Copiar datos de cobro: usa el total completo de la venta, sin descontar abonos previos. */
@@ -369,31 +369,33 @@ function payChanged() {
 
 async function submitPay(e) {
   e.preventDefault();
-  const s = sales.find(x => x.id === PAY_ID); if (!s) return;
-  const raw = parseFloat(document.getElementById('pay-amt').value) || 0;
-  const a = round2(Math.min(raw, s.balance));
-  if (a <= 0) return uiAlert('Escribe un monto mayor a 0.', 'warning');
-  const rest = round2(s.balance - a), method = document.getElementById('pay-method').value;
-  if (!(await validatePayExtra('pay'))) return;
-  let due = s.dueDate, label = s.dueLabel;
-  if (rest > 0.004) {
-    const c = document.getElementById('pay-due-choice').value;
-    due = dueFrom(c, document.getElementById('pay-due-date').value);
-    if (!due) return uiAlert('Elige la fecha en que pagará el resto.', 'warning');
-    label = DUE_LABELS[c];
+  const s=sales.find(x=>x.id===PAY_ID);if(!s)return;
+  const raw=parseFloat(q('pay-amt').value)||0;
+  const amount=round2(Math.min(raw,s.balance));
+  if(amount<=0)return uiAlert('Escribe un monto mayor a 0.','warning');
+  const rest=round2(s.balance-amount),method=q('pay-method').value;
+  if(!(await validatePayExtra('pay')))return;
+  let due=s.dueDate;
+  if(rest>0.004){
+    due=dueFrom(q('pay-due-choice').value,q('pay-due-date').value);
+    if(!due)return uiAlert('Elige la fecha en que pagará el resto.','warning');
   }
-  s.paid = round2(s.paid + a);
-  s.payments.push(Object.assign({ amt: a, date: isoLocal(new Date()), time: nowHM(), method }, readPayExtra('pay', a, raw > s.balance + 0.004)));
-  if (s.method === 'Sin pago aún') s.method = method;
-  s.dueDate = due; s.dueLabel = label;
-  normalizeSale(s);
-  closePay();
-  refreshAll();
-  const settled = s.balance <= 0.004;
-  const act = await uiDialog({ type: 'success', title: settled ? '¡Venta saldada!' : '¡Abono registrado!', cancelValue: 'ok',
-    msg: `${s.client} · ${s.id}\nAbono de $${a.toFixed(2)}\n` + (settled ? 'La venta quedó pagada por completo.' : `Saldo pendiente $${s.balance.toFixed(2)}`),
-    buttons: [{ text: 'Imprimir factura', value: 'print' }, { text: 'Listo', value: 'ok', primary: true }] });
-  if (act === 'print') printInvoice(s.id);
+  const extra=readPayExtra('pay',amount,raw>s.balance+0.004);
+  try{
+    await window.NohvaData.addPayment({
+      saleId:s.dbId,amountUsd:amount,method,
+      amountBs:extra.bs||null,exchangeRate:extra.rate||null,reference:extra.ref||null
+    });
+    const fresh=await window.NohvaData.loadPlatformData();
+    products=fresh.products;sales=fresh.sales;
+    const updated=sales.find(item=>item.dbId===s.dbId);
+    closePay();refreshAll();renderSalesTable();renderInventoryTable();
+    const settled=updated.balance<=0.004;
+    const action=await uiDialog({type:'success',title:settled?'¡Venta saldada!':'¡Abono registrado!',cancelValue:'ok',
+      msg:`${updated.client} · ${updated.id}\nAbono de $${amount.toFixed(2)}\n`+(settled?'La venta quedó pagada por completo.':`Saldo pendiente $${updated.balance.toFixed(2)}`),
+      buttons:[{text:'Imprimir factura',value:'print'},{text:'Listo',value:'ok',primary:true}]});
+    if(action==='print')printInvoice(updated.id);
+  }catch(error){uiAlert('No se pudo registrar el abono: '+error.message,'warning');}
 }
 
 /* ---- Pago en Bs: tasa del día, monto en Bs y referencia (nueva venta y abonos) ---- */
@@ -634,12 +636,14 @@ async function submitEditSale(e) {
 }
 
 async function delSale(id) {
-  const i = sales.findIndex(x => x.id === id); if (i < 0) return;
-  const s = sales[i];
-  if (!(await uiConfirm(`Se borrará la venta ${s.id} de ${s.client} ($${s.amountUSD.toFixed(2)}).\nEl stock se devuelve al inventario.`, { title: '¿Borrar esta venta?', ok: 'Sí, borrar', danger: true }))) return;
-  itemsOf(s).forEach(it => { const p = products.find(x => x.name === it.product); if (p) p.stock += it.qty; });
-  sales.splice(sales.indexOf(s), 1);
-  renderInventoryTable(); refreshAll();
+  const sale=sales.find(item=>item.id===id);if(!sale)return;
+  if(!(await uiConfirm(`Se eliminará la venta ${sale.id} de ${sale.client} ($${sale.amountUSD.toFixed(2)}).\nEl stock se devolverá al inventario.`,{title:'¿Borrar esta venta?',ok:'Sí, borrar',danger:true})))return;
+  try{
+    await window.NohvaData.deleteSale(sale.dbId);
+    const fresh=await window.NohvaData.loadPlatformData();
+    products=fresh.products;sales=fresh.sales;
+    renderInventoryTable();refreshAll();renderSalesTable();
+  }catch(error){uiAlert('No se pudo eliminar la venta: '+error.message,'warning');}
 }
 
 /* ---- Clientes que deben ---- */
