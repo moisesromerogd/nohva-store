@@ -103,7 +103,13 @@ function drawArt(cv,W,mode){
  if(fh){c.fillStyle=S.footBg;c.fillRect(0,H-fh,bw,fh);c.fillStyle=S.footTx;c.font='500 30px Inter';c.textAlign='center';c.textBaseline='middle';c.fillText(S.foot,bw/2,H-fh/2,bw-pad);}
 }
 
-function drawMain(){drawArt(q('d-canvas'),1080,S.mode);document.querySelectorAll('#d-modes button').forEach(b=>b.className=b.dataset.m===S.mode?'btn':'btn2');}
+function drawMain(){
+ const cv=q('d-canvas');drawArt(cv,1080,S.mode);
+ const selected=STUDIO_HITS.find(h=>h.id===S.selectedElement);
+ if(selected){const ctx=cv.getContext('2d'),scale=1080/(+S.fmt.split('x')[0]);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.strokeStyle='#38bdf8';ctx.lineWidth=3;ctx.setLineDash([9,6]);ctx.strokeRect(selected.x1*scale,selected.y1*scale,(selected.x2-selected.x1)*scale,(selected.y2-selected.y1)*scale);ctx.setLineDash([]);[[selected.x1,selected.y1],[selected.x2,selected.y1],[selected.x1,selected.y2],[selected.x2,selected.y2]].forEach(([x,y])=>{ctx.fillStyle='#fff';ctx.strokeStyle='#0284c7';ctx.beginPath();ctx.arc(x*scale,y*scale,7,0,Math.PI*2);ctx.fill();ctx.stroke();});ctx.restore();}
+ updateStudioSelection();
+ document.querySelectorAll('#d-modes button').forEach(b=>b.className=b.dataset.m===S.mode?'btn':'btn2');
+}
 
 function genOptions(){const o=q('d-options');o.classList.remove('hidden');o.innerHTML=Object.keys(NAMES).map(m=>`<div class="card p-2 cursor-pointer" onclick="S.mode='${m}';drawMain()"><canvas id="o-${m}" class="w-full rounded"></canvas><p class="text-xs text-center mt-1 text-slate-300">${NAMES[m]}</p></div>`).join('');Object.keys(NAMES).forEach(m=>drawArt(q('o-'+m),360,m));}
 
