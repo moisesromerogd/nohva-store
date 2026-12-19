@@ -193,7 +193,56 @@
     return unwrap(client().rpc('platform_delete_sale', { p_sale_id: saleId }));
   }
 
+
+  async function adjustInventoryStock(productId, newStock, reason) {
+    requireSession();
+    return unwrap(client().rpc('platform_adjust_inventory_stock', {
+      p_product_id: String(productId), p_new_stock: Number(newStock), p_reason: reason || 'Ajuste manual'
+    }));
+  }
+
+  async function archiveInventoryProduct(productId) {
+    requireSession();
+    return unwrap(client().rpc('platform_archive_inventory_product', { p_product_id: String(productId) }));
+  }
+
+  function mapDatabaseSale(row) {
+    const items = (row.platform_sale_items || []).map(item => ({
+      product: item.product_name, productId: item.product_id,
+      qty: Number(item.quantity) || 0, price: Number(item.unit_price_usd) || 0
+    }));
+    const payments = (row.platform_payments || []).map(payment => ({
+      id: payment.id, amt: Number(payment.amount_usd) || 0,
+      date: payment.paid_at ? String(payment.paid_at).slice(0,10) : '',
+      time: payment.paid_at ? new Date(payment.paid_at).toLocaleTimeString('es-VE',{hour:'2-digit',minute:'2-digit'}) : '',
+      method: payment.payment_method || '', amountBs: Number(payment.amount_bs) || 0,
+      rate: Number(payment.exchange_rate) || 0, reference: payment.reference || '',
+      recordedBy: payment.recorded_by
+    }));
+    const paid = round2(payments.reduce((sum,payment)=>sum+payment.amt,0));
+    return normalizeSale({
+      id: 'VEN-' + row.sale_number, dbId: row.id, sellerId: row.seller_id,
+      registeredBy: row.seller_id, client: row.client_name || 'Cliente',
+      phone: row.client_phone || '', items, method: payments[0]?.method || 'Sin pago aún',
+      amountUSD: Number(row.total_usd) || 0, subtotalUSD: Number(row.subtotal_usd) || 0,
+      discountUSD: Number(row.discount_usd) || 0, deliveryUSD: Number(row.delivery_usd) || 0,
+      channel: row.channel || '', created: row.sale_date,
+      date: row.sale_date ? new Date(row.sale_date).toLocaleString('es-VE') : '',
+      dueDate: row.due_date || '', paid, payments
+    });
+  }
+
+  async function loadPlatformData() {
+    requireSession();
+    const products = await listInventory();
+    const rows = await listSales({limit:250});
+    return { products, sales: (rows || []).map(mapDatabaseSale) };
+  }
+
   window.NohvaData = Object.freeze({
+    loadPlatformData,
+    adjustInventoryStock,
+    archiveInventoryProduct,
     listInventory,
     createSaleWithStock,
     upsertInventoryProduct,
