@@ -231,12 +231,15 @@ function saleDiscount() {
   const subtotal=saleSubtotal(), type=q('sale-discount-type')?.value||'none', value=Math.max(0,parseFloat(q('sale-discount-value')?.value)||0);
   return round2(Math.min(subtotal,type==='percent'?subtotal*value/100:type==='amount'?value:0));
 }
-function saleTotal() { return round2(saleSubtotal()-saleDiscount()); }
+function saleDelivery() { return round2(Math.max(0,parseFloat(q('sale-delivery-value')?.value)||0)); }
+function saleTotal() { return round2(saleSubtotal()-saleDiscount()+saleDelivery()); }
+function toggleSaleDelivery(open) { const panel=q('sale-delivery-panel'),trigger=q('sale-delivery-open'); if(!panel||!trigger)return; panel.classList.toggle('hidden',!open); trigger.classList.toggle('hidden',!!open); if(open)recalcSale(); }
+function closeSaleDelivery() { if(q('sale-delivery-value'))q('sale-delivery-value').value='0'; toggleSaleDelivery(false); recalcSale(); }
 function toggleSaleDiscount(open) { const panel=q('sale-discount-panel'), trigger=q('sale-discount-open'); if(!panel||!trigger)return; panel.classList.toggle('hidden',!open); trigger.classList.toggle('hidden',!!open); if(open)recalcSale(); }
 function closeSaleDiscount() { if(q('sale-discount-type'))q('sale-discount-type').value='percent'; if(q('sale-discount-value'))q('sale-discount-value').value='0'; toggleSaleDiscount(false); recalcSale(); }
 
 function recalcSale() {
-  const subtotal=saleSubtotal(), discount=saleDiscount(), total=saleTotal(), pi=document.getElementById('sale-paid');
+  const subtotal=saleSubtotal(), discount=saleDiscount(), delivery=saleDelivery(), total=saleTotal(), pi=document.getElementById('sale-paid');
   if(q('sale-subtotal')) q('sale-subtotal').innerText=money(subtotal);
   if(q('sale-discount-amount')) q('sale-discount-amount').innerText='-'+money(discount);
   document.getElementById('sale-total-usd').innerText = '$' + total.toFixed(2);
@@ -266,7 +269,7 @@ function dueChanged(p) {
 function openNewSaleModal() {
   document.getElementById('sale-client-name').value = '';
   saleLines = [newLine()]; salePaidTouched = false;
-  if(q('sale-discount-type')) q('sale-discount-type').value='percent'; if(q('sale-discount-value')) q('sale-discount-value').value='0'; toggleSaleDiscount(false);
+  if(q('sale-discount-type')) q('sale-discount-type').value='percent'; if(q('sale-discount-value')) q('sale-discount-value').value='0'; toggleSaleDiscount(false); if(q('sale-delivery-value'))q('sale-delivery-value').value='0';toggleSaleDelivery(false);
   document.getElementById('sale-due-choice').value = 'q1';
   document.getElementById('sale-due-date').value = '';
   renderSaleLines(); recalcSale();
@@ -286,7 +289,7 @@ async function handleNewSaleSubmit(e) {
   const items = saleLines.filter(l => l.product && l.qty > 0).map(l => ({ product: l.product, qty: l.qty, price: round2(l.price) }));
   if (!items.length) return uiAlert('Agrega al menos un producto al pedido.', 'warning');
   const subtotal=round2(items.reduce((a,i)=>a+i.qty*i.price,0));
-  const discount=saleDiscount(), total=round2(subtotal-discount);
+  const discount=saleDiscount(), delivery=saleDelivery(), total=round2(subtotal-discount+delivery);
   if(discount>0&&subtotal>0){items.forEach(i=>{i.originalPrice=i.price;i.price=round2(i.price*(total/subtotal));});}
   const rawPaid = Math.max(parseFloat(document.getElementById('sale-paid').value) || 0, 0);
   const paid = round2(Math.min(rawPaid, total));
@@ -308,6 +311,7 @@ async function handleNewSaleSubmit(e) {
   const s = {
     id: `VEN-${nextN}`,
     client: document.getElementById('sale-client-name').value.trim(),
+    phone: '', deliveryUSD:delivery, registeredBy: (window.nohvaGetProfile?.()?.display_name || (window.nohvaGetSession?.()?.user?.email||'').split('@')[0] || 'Administrador'),
     items, method, paid, dueDate, dueLabel, subtotalUSD:subtotal, discountUSD:discount, discountType:q('sale-discount-type').value, discountValue:+q('sale-discount-value').value||0,
     channel: document.getElementById('sale-channel').value,
     date: 'Justo ahora', created: isoLocal(new Date()), createdTime: nowHM(),
@@ -321,7 +325,7 @@ async function handleNewSaleSubmit(e) {
   closeNewSaleModal();
   refreshAll();
   renderInventoryTable();
-  const msg = [`${s.id} · ${s.client}`, ...(discount>0?[`Subtotal ${subtotal.toFixed(2)} · Descuento ${discount.toFixed(2)}`]:[]), `Total ${s.amountUSD.toFixed(2)}`];
+  const msg = [`${s.id} · ${s.client}`, ...(discount>0?[`Subtotal ${subtotal.toFixed(2)} · Descuento ${discount.toFixed(2)}`]:[]), ...(delivery>0?[`Delivery ${delivery.toFixed(2)}`]:[]), `Total ${s.amountUSD.toFixed(2)}`];
   if (balance > 0.004) msg.push(`Saldo pendiente $${balance.toFixed(2)} · vence ${fmtD(dueDate)}`);
   const act = await uiDialog({ type: 'success', title: '¡Venta realizada con éxito!', msg: msg.join('\n'), cancelValue: 'ok',
     buttons: [{ text: 'Imprimir factura', value: 'print' }, { text: 'Listo', value: 'ok', primary: true }] });
@@ -550,6 +554,9 @@ function openEditSale(id) {
   editLines = s.items.map(i => ({ product: i.product, qty: i.qty, price: i.price, oldQty: i.qty }));
   q('edit-info').innerHTML = `<span class="font-mono text-indigo-400">${esc(s.id)}</span> · ${esc(s.date)} · Ya cobrado: <b class="text-white">$${s.paid.toFixed(2)}</b>`;
   q('edit-client').value = s.client;
+  q('edit-phone').value = s.phone || '';
+  q('edit-delivery').value = (+s.deliveryUSD||0).toFixed(2);
+  q('edit-registered-by').textContent = 'Registrada por: ' + (s.registeredBy || 'No disponible (venta anterior)');
   fillSelect('edit-channel', CHANNELS, s.channel || 'Instagram');
   fillSelect('edit-method', PAY_METHODS, s.method);
   q('edit-due').value = s.dueDate || '';
@@ -578,7 +585,7 @@ function editSet(i, k, v) {
 
 function editRecalc() {
   const s = sales.find(x => x.id === EDIT_SALE_ID); if (!s) return;
-  const total = round2(editLines.reduce((a, l) => a + l.qty * l.price, 0)), bal = round2(total - s.paid);
+  const total = round2(editLines.reduce((a, l) => a + l.qty * l.price, 0) + Math.max(0,parseFloat(q('edit-delivery')?.value)||0)), bal = round2(total - s.paid);
   editLines.forEach((l, i) => { const e = q('ed-sub-' + i); if (e) e.innerText = '$' + (l.qty * l.price).toFixed(2); });
   q('edit-total').innerText = '$' + total.toFixed(2);
   const line = q('edit-bal');
@@ -605,6 +612,8 @@ async function submitEditSale(e) {
   diffs.forEach(x => { x.p.stock = Math.max(0, x.p.stock - x.d); });
 
   s.client = client;
+  s.phone = q('edit-phone').value.trim();
+  s.deliveryUSD = round2(Math.max(0,parseFloat(q('edit-delivery').value)||0));
   s.channel = q('edit-channel').value;
   s.method = q('edit-method').value;
   editLines.forEach((l, i) => { s.items[i].qty = l.qty; s.items[i].price = round2(l.price); });
