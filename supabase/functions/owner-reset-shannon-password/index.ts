@@ -7,8 +7,12 @@ Deno.serve(async(req)=>{
  try{
   const authorization=req.headers.get("Authorization")||"";
   if(!authorization.startsWith("Bearer "))return json({error:"Inicia sesión nuevamente."},401);
-  const url=Deno.env.get("SUPABASE_URL"),anonKey=Deno.env.get("SUPABASE_ANON_KEY"),serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if(!url||!anonKey||!serviceKey)return json({error:"Falta configuración segura del servidor."},500);
+  const url=Deno.env.get("SUPABASE_URL"),anonKey=Deno.env.get("SUPABASE_ANON_KEY"),secretKeysRaw=Deno.env.get("SUPABASE_SECRET_KEYS");
+  if(!url||!anonKey||!secretKeysRaw)return json({error:"Falta configuración segura del servidor."},500);
+  let secretKeys: Record<string,string>;
+  try { secretKeys=JSON.parse(secretKeysRaw); } catch { return json({error:"La configuración de claves secretas de Supabase no es válida."},500); }
+  const serviceKey=secretKeys["default"];
+  if(!serviceKey)return json({error:"No se encontró la clave secreta predeterminada de Supabase."},500);
   const caller=createClient(url,anonKey,{global:{headers:{Authorization:authorization}},auth:{persistSession:false,autoRefreshToken:false}});
   const {data:authData,error:authError}=await caller.auth.getUser();
   if(authError||!authData.user)return json({error:"La sesión no es válida."},401);
