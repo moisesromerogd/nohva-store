@@ -89,9 +89,14 @@ async function loadProductGallery(productId){
  const db=window.nohvaSupabase;if(!db){box.innerHTML='<p class="col-span-full text-xs text-rose-300">No hay conexión con Supabase.</p>';return;}
  const {data,error}=await db.from('platform_product_images').select('*').eq('product_id',productId).order('sort_order').order('created_at');
  if(error){box.innerHTML='<p class="col-span-full text-xs text-rose-300">No se pudo cargar la galería. Comprueba la migración de fotografías en Supabase.</p>';if(status)status.textContent=error.message;return;}
- PF_GALLERY=(data||[]).map(row=>({...row,url:db.storage.from('nohva-product-images').getPublicUrl(row.storage_path).data.publicUrl}));
- const primary=PF_GALLERY.find(x=>x.is_primary);
- if(primary){const p=products.find(x=>x.id===productId);if(p&&p.img!==primary.url){p.img=primary.url;PF_IMG=primary.url;q('pf-url').value='';pfPrev();save();}}
+ PF_GALLERY=(data||[]).map(row=>({...row,url:row.source_url||db.storage.from('nohva-product-images').getPublicUrl(row.storage_path).data.publicUrl}));
+ let primary=PF_GALLERY.find(x=>x.is_primary);
+ const p=products.find(x=>x.id===productId);
+ if(!primary&&p?.img){
+  const {data:legacy,error:legacyError}=await db.from('platform_product_images').insert({product_id:productId,source_url:p.img,is_primary:true,sort_order:0,uploaded_by:window.nohvaGetSession?.()?.user?.id}).select().single();
+  if(!legacyError){primary={...legacy,url:p.img};PF_GALLERY.unshift(primary);}
+ }
+ if(primary&&p&&p.img!==primary.url){p.img=primary.url;PF_IMG=primary.url;q('pf-url').value='';pfPrev();save();}
  renderProductGallery();
 }
 function renderProductGallery(){
@@ -140,10 +145,10 @@ async function deleteProductGalleryImage(imageId){
  const db=window.nohvaSupabase;
  const {error}=await db.from('platform_product_images').delete().eq('id',imageId);
  if(error)return uiAlert('No se pudo eliminar la fotografía: '+error.message,'error');
- const {error:storageError}=await db.storage.from('nohva-product-images').remove([image.storage_path]);
- if(storageError)uiAlert('La referencia se eliminó, pero el archivo quedó en Storage: '+storageError.message,'warning');
+ if(image.storage_path){const {error:storageError}=await db.storage.from('nohva-product-images').remove([image.storage_path]);if(storageError)uiAlert('La referencia se eliminó, pero el archivo quedó en Storage: '+storageError.message,'warning');}
  await loadProductGallery(EDIT);
- const primary=PF_GALLERY.find(x=>x.is_primary),p=products.find(x=>x.id===EDIT);
+ let primary=PF_GALLERY.find(x=>x.is_primary),p=products.find(x=>x.id===EDIT);
+ if(image.is_primary&&PF_GALLERY.length&&!primary){const next=PF_GALLERY[0];const {error:promoteError}=await db.from('platform_product_images').update({is_primary:true}).eq('id',next.id);if(!promoteError){next.is_primary=true;primary=next;}}
  if(p&&image.is_primary){p.img=primary?.url||'';PF_IMG=p.img;q('pf-url').value='';pfPrev();save();renderInventoryTable();}
  uiAlert('Fotografía eliminada.','success');
 }
