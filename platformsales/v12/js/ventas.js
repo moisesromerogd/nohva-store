@@ -267,7 +267,7 @@ function dueChanged(p) {
 }
 
 function openNewSaleModal() {
-  document.getElementById('sale-client-name').value = '';
+  document.getElementById('sale-client-name').value = ''; if(q('sale-client-phone'))q('sale-client-phone').value='';
   saleLines = [newLine()]; salePaidTouched = false;
   if(q('sale-discount-type')) q('sale-discount-type').value='percent'; if(q('sale-discount-value')) q('sale-discount-value').value='0'; toggleSaleDiscount(false); if(q('sale-delivery-value'))q('sale-delivery-value').value='0';toggleSaleDelivery(false);
   document.getElementById('sale-due-choice').value = 'q1';
@@ -311,7 +311,7 @@ async function handleNewSaleSubmit(e) {
   const s = {
     id: `VEN-${nextN}`,
     client: document.getElementById('sale-client-name').value.trim(),
-    phone: '', deliveryUSD:delivery, registeredBy: (window.nohvaGetProfile?.()?.display_name || (window.nohvaGetSession?.()?.user?.email||'').split('@')[0] || 'Administrador'),
+    phone: q('sale-client-phone')?.value.trim() || '', deliveryUSD:delivery, registeredBy: (window.nohvaGetProfile?.()?.display_name || ({moises:'Moisés',shannon:'Shannon'}[(window.nohvaGetSession?.()?.user?.email||'').split('@')[0].toLowerCase()] || 'Administrador')),
     items, method, paid, dueDate, dueLabel, subtotalUSD:subtotal, discountUSD:discount, discountType:q('sale-discount-type').value, discountValue:+q('sale-discount-value').value||0,
     channel: document.getElementById('sale-channel').value,
     date: 'Justo ahora', created: isoLocal(new Date()), createdTime: nowHM(),
