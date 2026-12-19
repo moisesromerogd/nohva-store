@@ -1,12 +1,12 @@
-/* Acciones administrativas restringidas a la cuenta exacta de Moisés. */
+/* Acciones administrativas exclusivas del superadmin Moisés. */
 window.resetShannonOwnerPassword = async function () {
   const password = document.getElementById("owner-shannon-new-password")?.value || "";
   const confirm = document.getElementById("owner-shannon-confirm-password")?.value || "";
   const status = document.getElementById("owner-shannon-password-status");
   const say = (message, bad = false) => { if (status) { status.textContent = message; status.style.color = bad ? "#fca5a5" : ""; } };
   const session = window.nohvaGetSession?.();
-  if (!session?.user || (session.user.email || "").toLowerCase() !== "moises@nohvastore.com" || !window.nohvaIsOwner?.()) {
-    say("Acceso denegado. Solo Moisés puede realizar este cambio.", true); return;
+  if (!session?.user || (session.user.email || "").toLowerCase() !== "moises@nohvastore.com" || !window.nohvaIsSuperadmin?.()) {
+    say("Acceso denegado. Solo el superadmin Moisés puede realizar este cambio.", true); return;
   }
   if (password.length < 8 || password.length > 128) { say("Usa una contraseña de entre 8 y 128 caracteres.", true); return; }
   if (password !== confirm) { say("Las contraseñas no coinciden.", true); return; }
