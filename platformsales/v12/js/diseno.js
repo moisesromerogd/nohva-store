@@ -143,7 +143,8 @@ function loadPhoto(e){const file=e.target.files&&e.target.files[0];if(file)loadI
 
 function loadLogo(e){if(e.target.files[0])loadImg(e.target.files[0],im=>{LOGO=im;drawMain();});}
 
-function sendProductToStudio(id){const p=products.find(x=>x.id===id);if(!p)return;switchTab('design');q('design-prod-select').value=id;S.title=p.name;S.priceVal=p.priceUSD;if(!S.info)S.info='Calidad garantizada\nEntrega inmediata';PH=new Image();PH.crossOrigin='anonymous';PH.onload=()=>setStudioPhoto(PH,'Foto del inventario: '+p.name);PH.onerror=()=>{PH=null;clearStudioPhoto();};PH.src=p.img;syncS();drawMain();}
+function setStudioProductImage(url,name='Producto'){if(!url)return;PH=new Image();PH.crossOrigin='anonymous';PH.onload=()=>setStudioPhoto(PH,'Foto seleccionada: '+name);PH.onerror=()=>{PH=null;clearStudioPhoto();};PH.src=url;}
+function sendProductToStudio(id){const p=products.find(x=>x.id===id);if(!p)return;switchTab('design');q('design-prod-select').value=id;S.title=p.name;S.priceVal=p.priceUSD;if(!S.info)S.info='Calidad garantizada\nEntrega inmediata';setStudioProductImage(p.img,p.name);syncS();drawMain();}
 
 function autoFillDesignFromInventory(){const v=q('design-prod-select').value;if(v)sendProductToStudio(v);}
 
