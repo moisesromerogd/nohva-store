@@ -102,3 +102,32 @@ on storage.objects for delete to authenticated
 using (bucket_id = 'nohva-product-images' and public.platform_is_owner());
 
 comment on function public.platform_is_superadmin() is 'True only for the active Nohva superadmin profile.';
+
+-- Payment-account management is available to owners and the superadmin.
+drop policy if exists platform_payment_accounts_owner_insert on public.platform_payment_accounts;
+create policy platform_payment_accounts_owner_insert on public.platform_payment_accounts
+ for insert to authenticated with check (created_by = auth.uid() and public.platform_is_owner());
+
+drop policy if exists platform_payment_accounts_owner_update on public.platform_payment_accounts;
+create policy platform_payment_accounts_owner_update on public.platform_payment_accounts
+ for update to authenticated using (public.platform_is_owner())
+ with check (public.platform_is_owner());
+
+drop policy if exists platform_payment_accounts_owner_delete on public.platform_payment_accounts;
+create policy platform_payment_accounts_owner_delete on public.platform_payment_accounts
+ for delete to authenticated using (public.platform_is_owner());
+
+create or replace function public.platform_set_default_payment_account(p_account_id uuid)
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+ if not public.platform_is_owner() then
+  raise exception 'Only active owners can change the default payment account';
+ end if;
+ if not exists(select 1 from public.platform_payment_accounts where id=p_account_id) then
+  raise exception 'Payment account not found';
+ end if;
+ update public.platform_payment_accounts set is_default=false where is_default=true;
+ update public.platform_payment_accounts set is_default=true where id=p_account_id;
+end; $$;
+revoke all on function public.platform_set_default_payment_account(uuid) from public, anon;
+grant execute on function public.platform_set_default_payment_account(uuid) to authenticated;
