@@ -33,7 +33,7 @@
     requireSession();
     let query = client()
       .from('platform_sales')
-      .select('id, sale_number, seller_id, client_name, client_phone, channel, sale_date, due_date, total_usd, notes, created_at, platform_sale_items(id, product_id, product_name, quantity, unit_price_usd), platform_payments(id, recorded_by, amount_usd, payment_method, amount_bs, exchange_rate, reference, paid_at)')
+      .select('id, sale_number, seller_id, client_name, client_phone, channel, sale_date, due_date, total_usd, notes, subtotal_usd, discount_usd, delivery_usd, payment_status, created_at, platform_sale_items(id, product_id, product_name, quantity, unit_price_usd, line_total_usd), platform_payments(id, recorded_by, amount_usd, payment_method, amount_bs, exchange_rate, reference, paid_at)')
       .order('sale_date', { ascending: false })
       .limit(Math.min(Math.max(Number(limit) || 100, 1), 250));
 
