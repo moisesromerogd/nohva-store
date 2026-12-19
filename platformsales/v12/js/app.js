@@ -9,6 +9,7 @@ const TAB_TITLES = {
   inventory: ['Inventario', 'Productos, stock y ganancia estimada'],
   design:    ['Estudio de diseño', 'Artes para redes con tu línea gráfica'],
   copies:    ['Publicaciones', 'Textos y vista previa en tiempo real'],
+  banks:     ['Cuentas bancarias', 'Métodos de cobro y cuenta predeterminada'],
 };
 
 function switchTab(tabId) {
@@ -36,6 +37,7 @@ function switchTab(tabId) {
   // Lo que cada pestaña necesita pintar al abrirse
   if (tabId === 'clients') renderClients();
   if (tabId === 'notes') loadPrivateNotes();
+  if (tabId === 'banks') loadPaymentAccounts();
   if (tabId === 'finance') renderFinance();
   if (tabId === 'design') drawMain();
   if (tabId === 'copies') renderPub();
