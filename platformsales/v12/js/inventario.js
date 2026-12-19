@@ -109,7 +109,26 @@ async function loadProductGallery(productId){
 }
 function renderProductGallery(){
  const box=q('pf-gallery');if(!box)return;
- box.innerHTML=PF_GALLERY.length?PF_GALLERY.map((im,i)=>'<div class="relative rounded-lg overflow-hidden border '+(im.is_primary?'border-sky-400':'border-slate-700')+'"><img src="'+esc(im.url)+'" class="w-full aspect-square object-cover"><span class="absolute top-1 left-1 rounded bg-slate-950/85 px-1.5 py-0.5 text-[9px] '+(im.is_primary?'text-sky-300':'text-white')+'">'+(im.is_primary?'Principal':'Foto '+(i+1))+'</span><div class="p-1.5 flex flex-col gap-1 bg-slate-900"><button type="button" class="btn2 text-[10px] py-1" onclick="useProductGalleryImageInStudio(\''+im.id+'\')">Usar en diseño</button>'+(im.is_primary?'':'<button type="button" class="btn2 text-[10px] py-1" onclick="setProductGalleryPrimary(\''+im.id+'\')">Hacer principal</button>')+'<button type="button" class="btn2 text-[10px] py-1 text-rose-300" onclick="deleteProductGalleryImage(\''+im.id+'\')">Eliminar</button></div></div>').join(''):'<p class="col-span-full text-xs text-slate-500">Todavía no hay fotos adicionales. Agrega imágenes para crear la galería.</p>';
+ box.className='flex items-center gap-3 overflow-x-auto py-2';
+ box.innerHTML=PF_GALLERY.length?PF_GALLERY.map((im,i)=>'<div class="relative flex-shrink-0 w-28 sm:w-32"><button type="button" class="block w-full rounded-xl overflow-hidden border-2 '+(im.is_primary?'border-sky-400':'border-slate-700')+'" onclick="openProductGalleryLightbox(\\''+im.id+'\\')"><img src="'+esc(im.url)+'" alt="Foto '+(i+1)+'" class="w-full aspect-square object-cover"></button>'+(im.is_primary?'<span class="block text-center text-[10px] text-sky-300 font-semibold mt-1">Principal</span>':'<span class="block text-center text-[10px] text-slate-400 mt-1">Foto '+(i+1)+'</span>')+'<button type="button" aria-label="Eliminar fotografía" title="Eliminar fotografía" class="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-red-600 hover:bg-red-500 text-white border-2 border-slate-900 font-bold text-lg leading-none shadow-lg" onclick="event.stopPropagation();deleteProductGalleryImage(\\''+im.id+'\\')">−</button></div>').join(''):'<p class="text-xs text-slate-500 py-2">Todavía no hay fotos. Agrega imágenes para crear la galería.</p>';
+}
+function openProductGalleryLightbox(imageId){
+ const im=PF_GALLERY.find(x=>x.id===imageId);if(!im)return;
+ const modal=q('pf-gallery-lightbox');if(!modal)return;
+ modal.dataset.imageId=imageId;q('pf-gallery-large').src=im.url;
+ q('pf-gallery-primary').textContent=im.is_primary?'Principal':'Poner como principal';
+ q('pf-gallery-primary').disabled=!!im.is_primary;
+ modal.classList.remove('hidden');modal.classList.add('flex');
+}
+function closeProductGalleryLightbox(){
+ const modal=q('pf-gallery-lightbox');if(!modal)return;
+ modal.classList.add('hidden');modal.classList.remove('flex');modal.dataset.imageId='';
+}
+function galleryLightboxAction(action){
+ const modal=q('pf-gallery-lightbox'),id=modal?.dataset.imageId;if(!id)return;
+ if(action==='primary'){closeProductGalleryLightbox();setProductGalleryPrimary(id);return;}
+ if(action==='use'){closeProductGalleryLightbox();useProductGalleryImageInStudio(id);return;}
+ if(action==='delete'){closeProductGalleryLightbox();deleteProductGalleryImage(id);}
 }
 async function uploadProductGalleryFiles(e){
  const files=[...(e.target.files||[])];e.target.value='';if(!files.length)return;
