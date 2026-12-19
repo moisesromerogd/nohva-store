@@ -17,7 +17,7 @@ const NAMES={full:'Foto completa',white:'Fondo blanco',promo:'Promocional'};
 
 const FONTS=['Outfit','Inter','Georgia','Impact','Courier New'];
 
-let S={mode:'promo',fmt:'1080x1350',title:'',sub:'',info:'',priceVal:0,badge:'¡OFERTA ESPECIAL!',cta:'Escríbenos por DM',price:true,bs:false,font:'Outfit',tsize:84,align:'left',pos:'bottom',bg:'#1e1b4b',acc:'#f59e0b',txt:'#ffffff',titleColor:'#ffffff',subColor:'#e2e8f0',badgeColor:'#f59e0b',badgeTextColor:'#111827',subSize:42,badgeSize:105,textOffsetX:0,textOffsetY:0,dark:45,zoom:100,ox:0,oy:0,footOn:true,foot:cfg.footer,footBg:'#0f172a',footTx:'#ffffff',logoSize:90,logoPos:'tl',logoOn:true};
+let S={mode:'promo',fmt:'1080x1350',title:'',sub:'',info:'',priceVal:0,badge:'¡OFERTA ESPECIAL!',cta:'Escríbenos por DM',price:true,bs:false,font:'Outfit',tsize:84,align:'left',pos:'bottom',bg:'#1e1b4b',acc:'#f59e0b',txt:'#ffffff',titleColor:'#ffffff',subColor:'#e2e8f0',badgeColor:'#f59e0b',badgeTextColor:'#111827',subSize:42,badgeSize:105,textOffsetX:0,textOffsetY:0,badgeOffsetX:0,badgeOffsetY:0,shapes:[],dark:45,zoom:100,ox:0,oy:0,footOn:true,foot:cfg.footer,footBg:'#0f172a',footTx:'#ffffff',logoSize:90,logoPos:'tl',logoOn:true};
 
 try{Object.assign(S,JSON.parse(localStorage.getItem('nohva_dfoot')||'{}'))}catch(e){}
 
@@ -49,9 +49,9 @@ function buildStudio(){
   grp('Textos',`<div class="col-span-2">${f('title','Título','text')}</div><div class="col-span-2">${f('sub','Subtítulo','text')}</div><div class="col-span-2">${f('info','Información (una línea por punto)','area')}</div>`+f('badge','Etiqueta o descuento','text')+f('cta','Botón o llamada','text')+f('priceVal','Precio USD','number')+f('font','Tipografía','sel',FONTS)+f('price','Mostrar precio','check')+f('bs','Mostrar en Bs','check')+f('tsize','Tamaño del título','range',null,40,140)+f('subSize','Tamaño del subtítulo','range',null,24,72)+f('textOffsetX','Mover textos horizontal','range',null,-250,250)+f('textOffsetY','Mover textos vertical','range',null,-250,250)+f('align','Alineación','sel',[['left','Izquierda'],['center','Centro']])+f('pos','Posición del texto','sel',POS),true)+
   grp('Colores y detalles',f('bg','Fondo','color')+f('acc','Color de acento','color')+f('titleColor','Color del título','color')+f('subColor','Color del subtítulo','color')+f('badgeColor','Fondo de etiqueta','color')+f('badgeTextColor','Texto de etiqueta','color')+f('txt','Color de llamada','color')+f('badgeSize','Tamaño de etiqueta','range',null,55,150)+f('dark','Oscurecer foto','range',null,0,90))+
   grp('Footer fijo',`<div class="col-span-2">${f('footOn','Mostrar footer','check')}</div><div class="col-span-2">${f('foot','Texto del footer','text')}</div>`+f('footBg','Fondo','color')+f('footTx','Texto','color')+`<button class="btn2 col-span-2" onclick="saveFoot()">Guardar como predeterminado</button>`)+
-  grp('Logo',`<div class="col-span-2">${f('logoOn','Mostrar logo','check')}</div><label class="btn2 col-span-2 text-center cursor-pointer">Subir logo<input type="file" accept="image/*" class="hidden" onchange="loadLogo(event)"></label>`+f('logoSize','Tamaño','range',null,40,300)+f('logoPos','Posición','sel',COR));
+  grp('Elementos gráficos',`<div class="col-span-2 flex flex-wrap gap-2"><button type="button" class="btn2" onclick="addStudioShape('circle')">+ Círculo</button><button type="button" class="btn2" onclick="addStudioShape('rect')">+ Rectángulo</button><button type="button" class="btn2" onclick="addStudioShape('line')">+ Línea</button></div><div class="col-span-2"><span class="lbl">Elementos añadidos</span><div id="d-shape-list" class="space-y-1"></div></div>`)+grp('Logo',`<div class="col-span-2">${f('logoOn','Mostrar logo','check')}</div><label class="btn2 col-span-2 text-center cursor-pointer">Subir logo<input type="file" accept="image/*" class="hidden" onchange="loadLogo(event)"></label>`+f('logoSize','Tamaño','range',null,40,300)+f('logoPos','Posición','sel',COR));
  q('d-modes').innerHTML=Object.keys(NAMES).map(m=>`<button class="btn2" data-m="${m}" onclick="S.mode='${m}';drawMain()">${NAMES[m]}</button>`).join('');
- document.querySelectorAll('#tab-design [data-k]').forEach(el=>el.addEventListener('input',()=>{const k=el.dataset.k;S[k]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;drawMain();}));
+ document.querySelectorAll('#tab-design [data-k]').forEach(el=>el.addEventListener('input',()=>{const k=el.dataset.k;S[k]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;drawMain();}));\n setupStudioCanvas();renderStudioShapeList();
 }
 
 function syncS(){document.querySelectorAll('#tab-design [data-k]').forEach(el=>{const v=S[el.dataset.k];if(el.type==='checkbox')el.checked=!!v;else el.value=v;});}
@@ -73,7 +73,7 @@ function drawArt(cv,W,mode){
  c.font=`500 40px ${S.font}`;const il=String(S.info||'').split('\n').filter(Boolean).flatMap(l=>ln(c,'• '+l,mw)),ih=il.length*52;
  const pr=S.price&&+S.priceVal?`$${(+S.priceVal).toFixed(2)}`+(S.bs?`  ·  ${Math.round(S.priceVal*bcvRate)} Bs`:''):'';
  const g=20,total=th+(sh?sh+g:0)+(ih?ih+g:0)+(pr?96+g:0)+(S.cta?80+g:0),fh=S.footOn&&S.foot?90:0;
- const LG=LOGO&&S.logoOn,lg=LG?S.logoSize+20:0;
+ const LG=LOGO&&S.logoOn,lg=LG?S.logoSize+20:0;\n (S.shapes||[]).forEach(o=>{c.save();c.strokeStyle=o.color||S.acc;c.fillStyle=o.color||S.acc;c.lineWidth=o.width||8;c.globalAlpha=o.opacity??.85;const x=o.x*bw,y=o.y*H,w=o.w*bw,h=o.h*H;if(o.type==='circle'){c.beginPath();c.arc(x,y,Math.max(12,w),0,Math.PI*2);o.fill?c.fill():c.stroke()}else if(o.type==='rect'){o.fill?c.fillRect(x-w/2,y-h/2,w,h):c.strokeRect(x-w/2,y-h/2,w,h)}else{c.beginPath();c.moveTo(x-w/2,y);c.lineTo(x+w/2,y+h);c.stroke()}c.restore();});
  let y=(tp==='top'?pad+(S.logoPos[0]==='t'?lg:0):tp==='center'?(H-total)/2:H-fh-pad-total)+(+S.textOffsetY||0);
  if(PH&&PH.complete&&PH.naturalWidth){
   let bx=0,by=0,bW=bw,bH=H,cover=true;
@@ -92,7 +92,7 @@ function drawArt(cv,W,mode){
  const px=(w)=>al==='center'?ax-w/2:ax;
  if(pr){c.font=`800 58px ${S.font}`;const w=c.measureText(pr).width+60;c.fillStyle=S.acc;c.beginPath();c.roundRect(px(w),y,w,96,48);c.fill();c.fillStyle=ink(S.acc);c.textAlign='left';c.fillText(pr,px(w)+30,y+18);c.textAlign=al;y+=96+g;}
  if(S.cta){c.font=`700 38px ${S.font}`;const w=c.measureText(S.cta).width+70;c.strokeStyle=tx;c.lineWidth=4;c.beginPath();c.roundRect(px(w),y,w,80,40);c.stroke();c.fillStyle=tx;c.textAlign='left';c.fillText(S.cta,px(w)+35,y+20);c.textAlign=al;}
- if(S.badge){const R=+S.badgeSize||105,bx=bw-pad-R,by=tp==='top'?H*.6:pad+R+(LOGO&&S.logoPos==='tr'?lg:0);c.fillStyle=S.badgeColor||S.acc;c.beginPath();c.arc(bx,by,R,0,7);c.fill();c.fillStyle=S.badgeTextColor||ink(S.badgeColor||S.acc);c.textAlign='center';c.font=`800 ${Math.max(18,R*.3)}px ${S.font}`;const bl=ln(c,S.badge,R*1.5);bl.forEach((l,i)=>c.fillText(l,bx,by-bl.length*19+i*38));}
+ if(S.badge){const R=+S.badgeSize||105,bx=bw-pad-R+(+S.badgeOffsetX||0),by=(tp==='top'?H*.6:pad+R+(LOGO&&S.logoPos==='tr'?lg:0))+(+S.badgeOffsetY||0);c.fillStyle=S.badgeColor||S.acc;c.beginPath();c.arc(bx,by,R,0,7);c.fill();c.fillStyle=S.badgeTextColor||ink(S.badgeColor||S.acc);c.textAlign='center';c.font=`800 ${Math.max(18,R*.3)}px ${S.font}`;const bl=ln(c,S.badge,R*1.5);bl.forEach((l,i)=>c.fillText(l,bx,by-bl.length*19+i*38));}
  if(LG){const r=LOGO.naturalWidth/LOGO.naturalHeight,h=+S.logoSize,w=h*r,x=S.logoPos[1]==='l'?pad:bw-pad-w,yy=S.logoPos[0]==='t'?pad:H-fh-pad-h;c.drawImage(LOGO._mono?tint(LOGO,white?'#111827':S.txt):LOGO,x,yy,w,h);}
  if(fh){c.fillStyle=S.footBg;c.fillRect(0,H-fh,bw,fh);c.fillStyle=S.footTx;c.font='500 30px Inter';c.textAlign='center';c.textBaseline='middle';c.fillText(S.foot,bw/2,H-fh/2,bw-pad);}
 }
@@ -261,3 +261,27 @@ function useNohvaTemplate(groupId,index){
  const editor=q('d-canvas');if(editor)editor.scrollIntoView({behavior:'smooth',block:'center'});
  const log=q('d-log');if(log)log.innerText='Plantilla «'+t.name+'» cargada. Ahora agrega la foto y personaliza los textos.';
 }
+
+
+// Edición directa sobre el lienzo: arrastra el bloque de textos, la etiqueta o los elementos gráficos.
+let studioDrag=null;
+function setupStudioCanvas(){
+ const cv=q('d-canvas');if(!cv||cv.dataset.dragReady)return;cv.dataset.dragReady='1';
+ cv.style.touchAction='none';cv.style.cursor='grab';
+ cv.addEventListener('pointerdown',e=>{
+  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*1080,y=(e.clientY-r.top)/r.height*1080;
+  const [bw,H]=S.fmt.split('x').map(Number),k=1080/bw,pad=70,R=+S.badgeSize||105;
+  const bx=1080-pad-R+(+S.badgeOffsetX||0),tp=S.mode==='full'?S.pos:(S.pos==='top'?'top':'bottom');
+  const by=(tp==='top'?H*.6:pad+R)+( +S.badgeOffsetY||0);
+  if(S.badge&&Math.hypot(x-bx*k,y-by*k)<R*k+20){studioDrag={kind:'badge',x:e.clientX,y:e.clientY,ox:+S.badgeOffsetX||0,oy:+S.badgeOffsetY||0};}
+  else {studioDrag={kind:'text',x:e.clientX,y:e.clientY,ox:+S.textOffsetX||0,oy:+S.textOffsetY||0};}
+  cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';
+ });
+ cv.addEventListener('pointermove',e=>{if(!studioDrag)return;const r=cv.getBoundingClientRect(),dx=(e.clientX-studioDrag.x)/r.width*1080,dy=(e.clientY-studioDrag.y)/r.width*1080;if(studioDrag.kind==='badge'){S.badgeOffsetX=studioDrag.ox+dx;S.badgeOffsetY=studioDrag.oy+dy;}else{S.textOffsetX=studioDrag.ox+dx;S.textOffsetY=studioDrag.oy+dy;}drawMain();});
+ const end=()=>{studioDrag=null;cv.style.cursor='grab';};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+}
+function addStudioShape(type){S.shapes=S.shapes||[];S.shapes.push({type,x:.5,y:.5,w:type==='circle'?.09:.3,h:type==='line'?.12:.12,color:S.acc,width:8,opacity:.85,fill:false});renderStudioShapeList();drawMain();}
+function renderStudioShapeList(){const el=q('d-shape-list');if(!el)return;el.innerHTML=(S.shapes||[]).map((o,i)=>'<div class="flex items-center justify-between gap-2 text-xs rounded-lg p-2 bg-slate-800"><span>'+(o.type==='circle'?'Círculo':o.type==='rect'?'Rectángulo':'Línea')+' '+(i+1)+'</span><div class="flex gap-1"><button class="btn2" onclick="moveStudioShape('+i+',-1)" title="Subir capa">↑</button><button class="btn2" onclick="moveStudioShape('+i+',1)" title="Bajar capa">↓</button><button class="btn2" onclick="duplicateStudioShape('+i+')" title="Duplicar">⧉</button><button class="btn2" onclick="removeStudioShape('+i+')" title="Eliminar">×</button></div></div>').join('')||'<p class="text-xs text-slate-500">Aún no agregas elementos.</p>';}
+function moveStudioShape(i,d){const a=S.shapes||[],j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];renderStudioShapeList();drawMain();}
+function duplicateStudioShape(i){const a=S.shapes||[];if(!a[i])return;a.splice(i+1,0,{...a[i],x:Math.min(.9,a[i].x+.04),y:Math.min(.9,a[i].y+.04)});renderStudioShapeList();drawMain();}
+function removeStudioShape(i){S.shapes.splice(i,1);renderStudioShapeList();drawMain();}
