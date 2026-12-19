@@ -332,6 +332,11 @@ async function handleNewSaleSubmit(e) {
   if (act === 'print') printInvoice(s.id);
 }
 
+/* Copiar datos de cobro: usa el total completo de la venta, sin descontar abonos previos. */
+function copySalePaymentRequest(){if(typeof copyPaymentText!=='function')return uiAlert('La función de cuentas bancarias aún no está disponible.','warning');copyPaymentText(saleTotal(),'');}
+function copyDebtPaymentRequest(){const s=sales.find(x=>x.id===PAY_ID);if(s&&typeof copyPaymentText==='function')copyPaymentText(s.balance,'Saldo pendiente');}
+function copyCustomerDebtPaymentRequest(usd){if(typeof copyPaymentText==='function')copyPaymentText(usd,'Saldo pendiente');}
+
 /* ---- Abonos a saldo pendiente ---- */
 
 function openPay(id) {
@@ -678,7 +683,7 @@ function renderDebtors() {
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div><p class="font-semibold text-white">${esc(g.name)}</p>
         <p class="text-[11px] text-slate-400">${g.list.length} venta${g.list.length > 1 ? 's' : ''} con saldo${g.over ? ` · <span class="text-rose-400 font-semibold">${g.over} vencida${g.over > 1 ? 's' : ''}</span>` : ''}</p></div>
-      <div class="text-right"><p class="text-lg font-bold ${g.over ? 'text-rose-400' : 'text-amber-300'}">$${g.total.toFixed(2)}</p><p class="text-[10px] text-slate-500">≈ ${fmtBs(g.total * bcvRate)} Bs hoy</p></div>
+      <div class="text-right"><p class="text-lg font-bold ${g.over ? 'text-rose-400' : 'text-amber-300'}">$${g.total.toFixed(2)}</p><p class="text-[10px] text-slate-500">≈ ${fmtBs(g.total * bcvRate)} Bs hoy</p></div><button type="button" class="btn2 mt-1" onclick="copyCustomerDebtPaymentRequest(${g.total})"><i class="fa-brands fa-whatsapp mr-1"></i>Copiar saldo</button>
     </div>
     <div class="divide-y divide-slate-800/60">${g.list.map(s => {
       const ov = isOverdue(s);
