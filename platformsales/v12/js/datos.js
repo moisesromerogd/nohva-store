@@ -64,7 +64,8 @@ function normalizeSale(s) {
     s.items = [{ product: s.product, qty: n, price: round2((+s.amountUSD || 0) / n) }];
   }
   s.items.forEach(i => { i.qty = +i.qty || 1; i.price = +i.price || 0; });
-  s.amountUSD = round2(s.items.reduce((a, i) => a + i.qty * i.price, 0));
+  s.deliveryUSD = round2(Math.max(0,+s.deliveryUSD||0));
+  s.amountUSD = round2(s.items.reduce((a, i) => a + i.qty * i.price, 0) + s.deliveryUSD);
   s.product = s.items.map(i => i.product).join(' + ');
   s.qty = s.items.reduce((a, i) => a + i.qty, 0);
   if (typeof s.paid !== 'number' || isNaN(s.paid)) s.paid = s.amountUSD;
