@@ -88,6 +88,7 @@
 <p class="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-4 mb-2">Gestión</p>
 <button onclick="switchTab('clients')" id="nav-clients" class="nav-btn w-full flex items-center px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60"><i class="fa-solid fa-users w-5 text-sky-400 mr-3"></i>Clientes</button>
 <button onclick="switchTab('finance')" id="nav-finance" class="nav-btn w-full flex items-center px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60"><i class="fa-solid fa-sack-dollar w-5 text-lime-400 mr-3"></i>Gastos y ganancia</button>
+<button onclick="switchTab('notes')" id="nav-notes" data-owner-only class="nav-btn w-full flex items-center px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60"><i class="fa-solid fa-note-sticky w-5 text-amber-300 mr-3"></i>Notas privadas</button>
 <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn w-full flex items-center px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60"><i class="fa-solid fa-gear w-5 text-slate-400 mr-3"></i>Ajustes y respaldo</button>
 </nav>
       </div>
@@ -392,6 +393,13 @@
    <div class="flex flex-wrap gap-2"><button class="btn2" onclick="copyEl('in-reply')">Copiar</button><button class="btn2" onclick="openWA()">Abrir en WhatsApp</button><button class="btn" onclick="saleFromInbox()">Concretar venta</button></div></div>
  </div>
  <div class="card"><h3 class="font-display font-bold text-white mb-2">Respuestas rápidas</h3><div id="quick" class="grid md:grid-cols-2 gap-2 text-xs text-slate-300"></div></div>
+</section>
+
+<section id="tab-notes" data-owner-only class="tab-content space-y-4 hidden">
+ <div class="card flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-display text-xl font-bold text-white"><i class="fa-solid fa-note-sticky text-amber-300 mr-2"></i>Notas privadas</h2><p class="text-xs mt-1 text-slate-400">Un espacio compartido para dejar mensajes, ideas y recordatorios entre Moisés y Shannon.</p></div><span class="text-xs text-slate-400">Solo propietarios</span></div>
+ <div class="card space-y-3"><div class="grid md:grid-cols-[1fr_180px] gap-3"><input id="note-title" class="inp" maxlength="90" placeholder="Título de la nota (opcional)"><select id="note-color" class="inp"><option value="yellow">Amarillo</option><option value="pink">Rosado</option><option value="blue">Azul</option><option value="green">Verde</option><option value="purple">Lila</option><option value="orange">Naranja</option></select></div><textarea id="note-body" class="inp" rows="4" maxlength="5000" placeholder="Escribe una idea, mensaje o recordatorio para Shannon..."></textarea><div class="flex justify-end"><button class="btn" onclick="createPrivateNote()"><i class="fa-solid fa-plus mr-2"></i>Crear nota</button></div></div>
+ <div class="flex items-center justify-between"><h3 class="font-display font-bold text-white">Tablero de notas</h3><button class="btn2" onclick="loadPrivateNotes()"><i class="fa-solid fa-rotate mr-1"></i>Actualizar</button></div>
+ <div id="private-notes-status" class="text-xs text-slate-400" aria-live="polite"></div><div id="private-notes-grid" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
 </section>
 
 <section id="tab-clients" class="tab-content space-y-4 hidden"><div class="card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="text-[11px] text-slate-400"><tr><th class="p-2">Cliente</th><th>Compras</th><th>Total USD</th><th>Última</th><th>Etiqueta</th><th></th></tr></thead><tbody id="clients-body"></tbody></table></div></section>
@@ -714,6 +722,7 @@
   <script src="js/finanzas.js"></script>
   <script src="js/marketing.js"></script>
   <script src="js/diseno.js"></script>
+  <script src="js/notas.js"></script>
   <script src="js/ia.js"></script>
   <script src="js/app.js"></script>
 
