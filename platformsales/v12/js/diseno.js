@@ -51,7 +51,8 @@ function buildStudio(){
   grp('Footer fijo',`<div class="col-span-2">${f('footOn','Mostrar footer','check')}</div><div class="col-span-2">${f('foot','Texto del footer','text')}</div>`+f('footBg','Fondo','color')+f('footTx','Texto','color')+`<button class="btn2 col-span-2" onclick="saveFoot()">Guardar como predeterminado</button>`)+
   grp('Elementos gráficos',`<div class="col-span-2 flex flex-wrap gap-2"><button type="button" class="btn2" onclick="addStudioShape('circle')">+ Círculo</button><button type="button" class="btn2" onclick="addStudioShape('rect')">+ Rectángulo</button><button type="button" class="btn2" onclick="addStudioShape('line')">+ Línea</button></div><div class="col-span-2"><span class="lbl">Elementos añadidos</span><div id="d-shape-list" class="space-y-1"></div></div>`)+grp('Logo',`<div class="col-span-2">${f('logoOn','Mostrar logo','check')}</div><label class="btn2 col-span-2 text-center cursor-pointer">Subir logo<input type="file" accept="image/*" class="hidden" onchange="loadLogo(event)"></label>`+f('logoSize','Tamaño','range',null,40,300)+f('logoPos','Posición','sel',COR));
  q('d-modes').innerHTML=Object.keys(NAMES).map(m=>`<button class="btn2" data-m="${m}" onclick="S.mode='${m}';drawMain()">${NAMES[m]}</button>`).join('');
- document.querySelectorAll('#tab-design [data-k]').forEach(el=>el.addEventListener('input',()=>{const k=el.dataset.k;S[k]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;drawMain();}));\n setupStudioCanvas();renderStudioShapeList();
+ document.querySelectorAll('#tab-design [data-k]').forEach(el=>el.addEventListener('input',()=>{const k=el.dataset.k;S[k]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;drawMain();}));
+ setupStudioCanvas();renderStudioShapeList();
 }
 
 function syncS(){document.querySelectorAll('#tab-design [data-k]').forEach(el=>{const v=S[el.dataset.k];if(el.type==='checkbox')el.checked=!!v;else el.value=v;});}
