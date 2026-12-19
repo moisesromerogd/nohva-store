@@ -733,6 +733,21 @@
 <!-- MODAL ADMINISTRAR CATEGORÍAS -->
 <div id="modal-categories" class="fixed inset-0 z-[60] bg-slate-950/80 hidden items-center justify-center p-4"><div class="card w-full max-w-lg space-y-4" style="max-height:90vh;overflow-y:auto"><div class="flex items-center justify-between"><h3 class="font-display font-bold text-white text-lg">Administrar categorías</h3><button class="btn2" onclick="closeCategories()">Cerrar</button></div><p class="text-xs" style="color:var(--muted)">Crea categorías y define su prefijo para generar códigos internos automáticamente.</p><div class="grid grid-cols-5 gap-2"><div class="col-span-3"><span class="lbl">Nombre</span><input id="cat-name" class="inp" placeholder="Ej. Tecnología"></div><div class="col-span-2"><span class="lbl">Prefijo</span><input id="cat-code" class="inp" maxlength="5" placeholder="TEC"></div></div><button class="btn w-full" onclick="saveCategory()">Agregar categoría</button><div id="category-list" class="space-y-2"></div></div></div>
 
+  <!-- VISTA AMPLIADA DE FOTOGRAFÍA DE PRODUCTO -->
+  <div id="pf-gallery-lightbox" class="fixed inset-0 z-[70] bg-slate-950/95 hidden items-center justify-center p-4" onclick="if(event.target===this)closeProductGalleryLightbox()">
+    <div class="w-full max-w-2xl space-y-4">
+      <div class="flex justify-end"><button type="button" class="btn2" onclick="closeProductGalleryLightbox()">Cerrar <i class="fa-solid fa-xmark ml-1"></i></button></div>
+      <div class="rounded-2xl overflow-hidden bg-slate-900 border border-slate-700 flex items-center justify-center" style="min-height:260px;max-height:68vh">
+        <img id="pf-gallery-large" src="" alt="Fotografía del producto" class="max-w-full max-h-[68vh] object-contain">
+      </div>
+      <div class="flex flex-wrap justify-center gap-2">
+        <button type="button" id="pf-gallery-primary" class="btn2" onclick="galleryLightboxAction('primary')">Poner como principal</button>
+        <button type="button" class="btn" onclick="galleryLightboxAction('use')">Usar</button>
+        <button type="button" class="btn2" style="color:#f87171;border-color:#7f1d1d" onclick="galleryLightboxAction('delete')">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- LOGIC SCRIPT -->
   <!-- Lógica de la plataforma (el orden importa: datos primero, app al final) -->
   <script src="js/datos.js"></script>
