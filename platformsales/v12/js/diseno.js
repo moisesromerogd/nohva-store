@@ -74,7 +74,7 @@ function drawArt(cv,W,mode){
  c.font=`500 40px ${S.font}`;const il=String(S.info||'').split('\n').filter(Boolean).flatMap(l=>ln(c,'• '+l,mw)),ih=il.length*52;
  const pr=S.price&&+S.priceVal?`$${(+S.priceVal).toFixed(2)}`+(S.bs?`  ·  ${Math.round(S.priceVal*bcvRate)} Bs`:''):'';
  const g=20,total=th+(sh?sh+g:0)+(ih?ih+g:0)+(pr?96+g:0)+(S.cta?80+g:0),fh=S.footOn&&S.foot?90:0;
- const LG=LOGO&&S.logoOn,lg=LG?S.logoSize+20:0;\n
+ const LG=LOGO&&S.logoOn,lg=LG?S.logoSize+20:0;
  let y=(tp==='top'?pad+(S.logoPos[0]==='t'?lg:0):tp==='center'?(H-total)/2:H-fh-pad-total)+(+S.textOffsetY||0);
  if(PH&&PH.complete&&PH.naturalWidth){
   let bx=0,by=0,bW=bw,bH=H,cover=true;
