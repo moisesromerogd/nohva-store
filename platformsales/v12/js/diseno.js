@@ -65,8 +65,14 @@ function drawArt(cv,W,mode){
  const[bw,H]=S.fmt.split('x').map(Number),k=W/bw;cv.width=W;cv.height=Math.round(H*k);
  const c=cv.getContext('2d');c.setTransform(k,0,0,k,0,0);
  const isEditor=cv===q('d-canvas');if(isEditor)STUDIO_HITS=[];
- const pad=70,mw=bw-pad*2,white=mode==='white',tx=white?'#111827':S.txt;
- const tp=mode==='full'?S.pos:(S.pos==='top'?'top':'bottom');
+ let pad=70,mw=bw-pad*2,white=mode==='white',tx=white?'#111827':S.txt;
+ const layout=S.layout||'classic';
+ const tp=layout==='split'?'top':layout==='minimal'?'bottom':mode==='full'?S.pos:(S.pos==='top'?'top':'bottom');
+ const ts=layout==='minimal'?Math.min(+S.tsize,68):+S.tsize;
+ let al=(layout==='split'||layout==='editorial'||layout==='bold')?'left':S.align;
+ if(layout==='split')mw=bw*.40; else if(layout==='editorial')mw=bw*.78;
+ let ax=(al==='center'?bw/2:pad)+(+S.textOffsetX||0);
+ if(layout==='split')ax=pad+(+S.textOffsetX||0);
  c.fillStyle=white?'#ffffff':S.bg;c.fillRect(0,0,bw,H);
 
  if(S.layout==='editorial'){c.fillStyle=S.acc;c.globalAlpha=.12;c.fillRect(0,0,bw*.34,H);c.globalAlpha=1;c.fillStyle=S.acc;c.fillRect(pad,H*.12,8,H*.18);}
@@ -79,7 +85,7 @@ function drawArt(cv,W,mode){
  if(S.layout==='grid'){c.strokeStyle=S.acc;c.globalAlpha=.18;c.lineWidth=3;for(let xx=pad;xx<bw-pad;xx+=120){c.beginPath();c.moveTo(xx,0);c.lineTo(xx,H);c.stroke();}for(let yy=pad;yy<H-pad;yy+=120){c.beginPath();c.moveTo(0,yy);c.lineTo(bw,yy);c.stroke();}c.globalAlpha=1;}
 
  if(mode==='promo'){const g=c.createLinearGradient(0,0,bw,H);g.addColorStop(0,S.bg);g.addColorStop(1,shade(S.bg,-35));c.fillStyle=g;c.fillRect(0,0,bw,H);c.globalAlpha=.18;c.fillStyle=S.acc;c.beginPath();c.arc(bw*.8,H*.3,bw*.45,0,7);c.fill();c.globalAlpha=1;}
- const ts=+S.tsize,al=S.align,ax=(al==='center'?bw/2:pad)+(+S.textOffsetX||0);c.textAlign=al;c.textBaseline='top';
+ c.textAlign=al;c.textBaseline='top';
  c.font=`800 ${ts}px ${S.font}`;const tl=ln(c,S.title,mw),th=tl.length*ts*1.1;
  c.font=`500 ${ts*.42}px ${S.font}`;const sl=ln(c,S.sub,mw),sh=sl.length*ts*.5;
  c.font=`500 40px ${S.font}`;const il=String(S.info||'').split('\n').filter(Boolean).flatMap(l=>ln(c,'• '+l,mw)),ih=il.length*52;
