@@ -107,10 +107,14 @@ async function loadProductGallery(productId){
  if(primary&&p&&p.img!==primary.url){p.img=primary.url;PF_IMG=primary.url;q('pf-url').value='';pfPrev();save();}
  renderProductGallery();
 }
+(function(){
+ const css='.gallery-remove-btn{display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.28),0 1px 2px rgba(0,0,0,.18);transform:translateZ(0);transition:transform .16s ease,background-color .16s ease,box-shadow .16s ease;cursor:pointer}.gallery-remove-btn:hover{background:#dc2626;transform:scale(1.08);box-shadow:0 5px 12px rgba(0,0,0,.32)}.gallery-remove-btn:active{transform:scale(.88);background:#b91c1c;box-shadow:0 1px 3px rgba(0,0,0,.22)}.gallery-remove-btn:focus-visible{outline:3px solid rgba(248,113,113,.45);outline-offset:2px}@media(prefers-reduced-motion:reduce){.gallery-remove-btn{transition:none}}';
+ if(!document.getElementById('nohva-gallery-remove-style')){const el=document.createElement('style');el.id='nohva-gallery-remove-style';el.textContent=css;document.head.appendChild(el);}
+})();
 function renderProductGallery(){
  const box=q('pf-gallery');if(!box)return;
  box.className='grid grid-cols-3 gap-3';
- box.innerHTML=PF_GALLERY.length?PF_GALLERY.map((im,i)=>`<div class="relative min-w-0"><button type="button" class="block w-full aspect-square rounded-xl overflow-hidden border-2 ${im.is_primary?'border-sky-400':'border-slate-700'} bg-slate-800" onclick="openProductGalleryLightbox('${im.id}')"><img src="${esc(im.url)}" alt="Foto ${i+1}" class="w-full h-full object-cover"></button><button type="button" aria-label="Eliminar fotografía" title="Eliminar fotografía" class="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-red-600 hover:bg-red-500 text-white border-2 border-slate-900 font-bold text-lg leading-none shadow-lg" onclick="event.stopPropagation();deleteProductGalleryImage('${im.id}')">−</button></div>`).join(''):'<p class="col-span-full text-xs text-slate-500 py-2">Todavía no hay fotos. Agrega imágenes para crear la galería.</p>';
+ box.innerHTML=PF_GALLERY.length?PF_GALLERY.map((im,i)=>`<div class="relative min-w-0"><button type="button" class="block w-full aspect-square rounded-xl overflow-hidden border-2 ${im.is_primary?'border-sky-400':'border-slate-700'} bg-slate-800" onclick="openProductGalleryLightbox('${im.id}')"><img src="${esc(im.url)}" alt="Foto ${i+1}" class="w-full h-full object-cover"></button><button type="button" aria-label="Eliminar fotografía" title="Eliminar fotografía" class="gallery-remove-btn absolute -top-2 -right-2 w-8 h-8 rounded-full bg-red-600 text-white border-2 border-white/90 font-bold text-xl leading-none shadow-lg" onclick="event.stopPropagation();deleteProductGalleryImage('${im.id}')">−</button></div>`).join(''):'<p class="col-span-full text-xs text-slate-500 py-2">Todavía no hay fotos. Agrega imágenes para crear la galería.</p>';
 }
 function openProductGalleryLightbox(imageId){
  const im=PF_GALLERY.find(x=>x.id===imageId);if(!im)return;
