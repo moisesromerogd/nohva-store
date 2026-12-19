@@ -64,7 +64,16 @@ function renderInvGrid(list){const g=q('inv-grid');if(!g)return;
 
 /* ---- Reabastecer, agregar, editar y eliminar productos ---- */
 
-async function restockProduct(id){const p=products.find(x=>x.id===id);if(!p)return;const n=parseInt(await uiPrompt(`¿Cuántas unidades ingresaron de "${p.name}"?`,'5',{title:'Reabastecer',inputmode:'numeric',ok:'Agregar'}),10);if(n>0){p.stock+=n;refreshAll();renderInventoryTable();}}
+async function restockProduct(id){
+ const p=products.find(x=>x.id===id);if(!p)return;
+ const n=parseInt(await uiPrompt(`¿Cuántas unidades ingresaron de "${p.name}"?`,'5',{title:'Reabastecer',inputmode:'numeric',ok:'Agregar'}),10);
+ if(!Number.isInteger(n)||n<=0)return;
+ try{
+  await window.NohvaData.restockInventory(id,n,'Reabastecimiento desde inventario');
+  const fresh=await window.NohvaData.loadPlatformData();
+  products=fresh.products;sales=fresh.sales;refreshAll();renderInventoryTable();populateProductSelects();
+ }catch(error){uiAlert('No se pudo reabastecer: '+error.message,'warning');}
+}
 
 let EDIT=null,PF_IMG='',PF_GALLERY=[];
 
@@ -207,15 +216,36 @@ function pfPrev(){const i=q('pf-img');i.src=PF_IMG||'data:,';const c=+q('pf-cost
 
 function pfFile(e){const f=e.target.files[0];if(!f)return;loadImg(f,im=>{const k=Math.min(1,480/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);PF_IMG=c.toDataURL('image/jpeg',.78);q('pf-url').value='';pfPrev();});}
 
-async function saveProd(e){e.preventDefault();const id=q('pf-id').value.trim(),name=q('pf-name').value.trim();
+async function saveProd(e){
+ e.preventDefault();
+ const id=q('pf-id').value.trim(),name=q('pf-name').value.trim();
+ if(!name)return uiAlert('Escribe el nombre del producto.','warning');
  if(!EDIT&&products.some(p=>p.id===id))return alert('Ya existe un producto con ese ID.');
  if(!q('pf-cat').value)return uiAlert('Selecciona una categoría.','warning');
+ const old=EDIT?products.find(p=>p.id===EDIT):null;
  const o={id,name,category:q('pf-cat').value.trim(),costUSD:+q('pf-cost').value,priceUSD:+q('pf-price').value,stock:parseInt(q('pf-stock').value,10)||0,img:PF_IMG,createdAt:q('pf-date').value||todayS()};
+ if(o.stock<0||o.costUSD<0||o.priceUSD<0)return uiAlert('Stock, costo y precio deben ser valores válidos.','warning');
  if(o.priceUSD<o.costUSD&&!(await uiConfirm('El precio de venta es menor que el costo.\n¿Guardar de todas formas?',{title:'Precio menor al costo',ok:'Guardar igual'})))return;
- if(EDIT){const p=products.find(x=>x.id===EDIT);if(p.name!==o.name){sales.forEach(s=>{itemsOf(s).forEach(i=>{if(i.product===p.name)i.product=o.name});normalizeSale(s);});posts.forEach(s=>{if(s.prod===p.name)s.prod=o.name});}Object.assign(p,o);}else products.unshift(o);
- closeProd();populateProductSelects();refreshAll();renderInventoryTable();}
+ try{
+  await window.NohvaData.upsertInventoryProduct(o);
+  if(old&&old.stock!==o.stock)await window.NohvaData.adjustInventoryStock(id,o.stock,'Ajuste desde edición de producto');
+  const fresh=await window.NohvaData.loadPlatformData();
+  products=fresh.products;sales=fresh.sales;
+  closeProd();populateProductSelects();refreshAll();renderInventoryTable();
+ }catch(error){uiAlert('No se pudo guardar el producto: '+error.message,'warning');}
+}
 
-async function delProd(){const p=products.find(x=>x.id===EDIT);if(!p)return;const v=sold(p).u;if(!(await uiConfirm(`Se eliminará "${p.name}".`+(v?`\nSus ${v} ventas se conservan en el historial.`:''),{title:'¿Eliminar producto?',ok:'Sí, eliminar',danger:true})))return;products.splice(products.indexOf(p),1);closeProd();populateProductSelects();refreshAll();renderInventoryTable();}
+async function delProd(){
+ const p=products.find(x=>x.id===EDIT);if(!p)return;
+ const v=sold(p).u;
+ if(!(await uiConfirm(`Se archivará "${p.name}".`+(v?\`\nSus ${v} ventas se conservan en el historial.\`:''),{title:'¿Archivar producto?',ok:'Sí, archivar',danger:true})))return;
+ try{
+  await window.NohvaData.archiveInventoryProduct(p.id);
+  const fresh=await window.NohvaData.loadPlatformData();
+  products=fresh.products;sales=fresh.sales;
+  closeProd();populateProductSelects();refreshAll();renderInventoryTable();
+ }catch(error){uiAlert('No se pudo archivar el producto: '+error.message,'warning');}
+}
 
 function populateProductSelects() {
   const designSelect = document.getElementById('design-prod-select');
