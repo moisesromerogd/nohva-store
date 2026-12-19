@@ -81,6 +81,14 @@ async function deleteCategory(i){const c=categories[i],used=products.some(p=>p.c
 
 
 
+async function syncPrimaryProductImages(){
+ const db=window.nohvaSupabase;if(!db)return;
+ const {data,error}=await db.from('platform_product_images').select('product_id,storage_path,source_url').eq('is_primary',true);
+ if(error){console.warn('No se pudieron sincronizar las fotos principales:',error.message);return;}
+ let changed=false;
+ (data||[]).forEach(row=>{const p=products.find(x=>x.id===row.product_id);if(!p)return;const url=row.source_url||db.storage.from('nohva-product-images').getPublicUrl(row.storage_path).data.publicUrl;if(url&&p.img!==url){p.img=url;changed=true;}});
+ if(changed){save();renderInventoryTable();}
+}
 async function loadProductGallery(productId){
  const box=q('pf-gallery'),status=q('pf-gallery-status');PF_GALLERY=[];
  if(!box)return;
