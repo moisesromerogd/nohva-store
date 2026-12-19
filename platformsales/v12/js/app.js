@@ -63,6 +63,7 @@ function themeIcon() {
 function init() {
   // 1. Pintar inventario, ventas y dashboard
   renderInventoryTable();
+  syncPrimaryProductImages();
   renderSalesTable();
   renderDashboardSummaryBlocks();
   populateProductSelects();
