@@ -289,8 +289,8 @@ async function handleNewSaleSubmit(e) {
   const items = saleLines.filter(l => l.product && l.qty > 0).map(l => ({ product: l.product, qty: l.qty, price: round2(l.price) }));
   if (!items.length) return uiAlert('Agrega al menos un producto al pedido.', 'warning');
   const subtotal=round2(items.reduce((a,i)=>a+i.qty*i.price,0));
-  const discount=saleDiscount(), delivery=saleDelivery(), total=round2(subtotal-discount+delivery);
-  if(discount>0&&subtotal>0){items.forEach(i=>{i.originalPrice=i.price;i.price=round2(i.price*(total/subtotal));});}
+  const discount=saleDiscount(), delivery=saleDelivery(), productTotal=round2(subtotal-discount), total=round2(productTotal+delivery);
+  if(discount>0&&subtotal>0){items.forEach(i=>{i.originalPrice=i.price;i.price=round2(i.price*(productTotal/subtotal));});}
   const rawPaid = Math.max(parseFloat(document.getElementById('sale-paid').value) || 0, 0);
   const paid = round2(Math.min(rawPaid, total));
   const balance = round2(total - paid);
@@ -600,7 +600,7 @@ async function submitEditSale(e) {
   const s = sales.find(x => x.id === EDIT_SALE_ID); if (!s) return;
   const client = q('edit-client').value.trim();
   if (!client) return uiAlert('Escribe el nombre del cliente.', 'warning');
-  const total = round2(editLines.reduce((a, l) => a + l.qty * l.price, 0));
+  const total = round2(editLines.reduce((a, l) => a + l.qty * l.price, 0) + Math.max(0,parseFloat(q('edit-delivery')?.value)||0));
   if (total < s.paid - 0.004) return uiAlert(`El nuevo total ($${total.toFixed(2)}) es menor a lo ya cobrado ($${s.paid.toFixed(2)}).\nSi cobraste de más, quita un pago desde el Historial y vuelve a intentar.`, 'warning');
   const bal = round2(total - s.paid);
   if (bal > 0.004 && !q('edit-due').value) return uiAlert('Elige la fecha límite para pagar el saldo pendiente.', 'warning');
