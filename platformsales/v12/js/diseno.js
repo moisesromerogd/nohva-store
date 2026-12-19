@@ -17,7 +17,7 @@ const NAMES={full:'Foto completa',white:'Fondo blanco',promo:'Promocional'};
 
 const FONTS=['Outfit','Inter','Georgia','Impact','Courier New'];
 
-let S={mode:'promo',fmt:'1080x1350',title:'',sub:'',info:'',priceVal:0,badge:'¡OFERTA ESPECIAL!',cta:'Escríbenos por DM',price:true,bs:false,font:'Outfit',tsize:84,align:'left',pos:'bottom',bg:'#1e1b4b',acc:'#f59e0b',txt:'#ffffff',dark:45,zoom:100,ox:0,oy:0,footOn:true,foot:cfg.footer,footBg:'#0f172a',footTx:'#ffffff',logoSize:90,logoPos:'tl',logoOn:true};
+let S={mode:'promo',fmt:'1080x1350',title:'',sub:'',info:'',priceVal:0,badge:'¡OFERTA ESPECIAL!',cta:'Escríbenos por DM',price:true,bs:false,font:'Outfit',tsize:84,align:'left',pos:'bottom',bg:'#1e1b4b',acc:'#f59e0b',txt:'#ffffff',titleColor:'#ffffff',subColor:'#e2e8f0',badgeColor:'#f59e0b',badgeTextColor:'#111827',subSize:42,badgeSize:105,textOffsetX:0,textOffsetY:0,dark:45,zoom:100,ox:0,oy:0,footOn:true,foot:cfg.footer,footBg:'#0f172a',footTx:'#ffffff',logoSize:90,logoPos:'tl',logoOn:true};
 
 try{Object.assign(S,JSON.parse(localStorage.getItem('nohva_dfoot')||'{}'))}catch(e){}
 
@@ -46,8 +46,8 @@ function buildStudio(){
  const f=(...a)=>fld(S,'data-k',...a);
  q('d-groups').innerHTML=
   grp('Formato y foto',f('fmt','Formato','sel',FMT)+f('zoom','Zoom de la foto','range',null,40,250)+f('ox','Mover horizontal','range',null,-500,500)+f('oy','Mover vertical','range',null,-500,500),true)+
-  grp('Textos',`<div class="col-span-2">${f('title','Título','text')}</div><div class="col-span-2">${f('sub','Subtítulo','text')}</div><div class="col-span-2">${f('info','Información (una línea por punto)','area')}</div>`+f('badge','Etiqueta o descuento','text')+f('cta','Botón o llamada','text')+f('priceVal','Precio USD','number')+f('font','Tipografía','sel',FONTS)+f('price','Mostrar precio','check')+f('bs','Mostrar en Bs','check')+f('tsize','Tamaño del título','range',null,40,140)+f('align','Alineación','sel',[['left','Izquierda'],['center','Centro']])+f('pos','Posición del texto','sel',POS),true)+
-  grp('Colores',f('bg','Fondo','color')+f('acc','Acento','color')+f('txt','Texto','color')+f('dark','Oscurecer foto','range',null,0,90))+
+  grp('Textos',`<div class="col-span-2">${f('title','Título','text')}</div><div class="col-span-2">${f('sub','Subtítulo','text')}</div><div class="col-span-2">${f('info','Información (una línea por punto)','area')}</div>`+f('badge','Etiqueta o descuento','text')+f('cta','Botón o llamada','text')+f('priceVal','Precio USD','number')+f('font','Tipografía','sel',FONTS)+f('price','Mostrar precio','check')+f('bs','Mostrar en Bs','check')+f('tsize','Tamaño del título','range',null,40,140)+f('subSize','Tamaño del subtítulo','range',null,24,72)+f('textOffsetX','Mover textos horizontal','range',null,-250,250)+f('textOffsetY','Mover textos vertical','range',null,-250,250)+f('align','Alineación','sel',[['left','Izquierda'],['center','Centro']])+f('pos','Posición del texto','sel',POS),true)+
+  grp('Colores y detalles',f('bg','Fondo','color')+f('acc','Color de acento','color')+f('titleColor','Color del título','color')+f('subColor','Color del subtítulo','color')+f('badgeColor','Fondo de etiqueta','color')+f('badgeTextColor','Texto de etiqueta','color')+f('txt','Color de llamada','color')+f('badgeSize','Tamaño de etiqueta','range',null,55,150)+f('dark','Oscurecer foto','range',null,0,90))+
   grp('Footer fijo',`<div class="col-span-2">${f('footOn','Mostrar footer','check')}</div><div class="col-span-2">${f('foot','Texto del footer','text')}</div>`+f('footBg','Fondo','color')+f('footTx','Texto','color')+`<button class="btn2 col-span-2" onclick="saveFoot()">Guardar como predeterminado</button>`)+
   grp('Logo',`<div class="col-span-2">${f('logoOn','Mostrar logo','check')}</div><label class="btn2 col-span-2 text-center cursor-pointer">Subir logo<input type="file" accept="image/*" class="hidden" onchange="loadLogo(event)"></label>`+f('logoSize','Tamaño','range',null,40,300)+f('logoPos','Posición','sel',COR));
  q('d-modes').innerHTML=Object.keys(NAMES).map(m=>`<button class="btn2" data-m="${m}" onclick="S.mode='${m}';drawMain()">${NAMES[m]}</button>`).join('');
@@ -67,14 +67,14 @@ function drawArt(cv,W,mode){
  const tp=mode==='full'?S.pos:(S.pos==='top'?'top':'bottom');
  c.fillStyle=white?'#ffffff':S.bg;c.fillRect(0,0,bw,H);
  if(mode==='promo'){const g=c.createLinearGradient(0,0,bw,H);g.addColorStop(0,S.bg);g.addColorStop(1,shade(S.bg,-35));c.fillStyle=g;c.fillRect(0,0,bw,H);c.globalAlpha=.18;c.fillStyle=S.acc;c.beginPath();c.arc(bw*.8,H*.3,bw*.45,0,7);c.fill();c.globalAlpha=1;}
- const ts=+S.tsize,al=S.align,ax=al==='center'?bw/2:pad;c.textAlign=al;c.textBaseline='top';
+ const ts=+S.tsize,al=S.align,ax=(al==='center'?bw/2:pad)+(+S.textOffsetX||0);c.textAlign=al;c.textBaseline='top';
  c.font=`800 ${ts}px ${S.font}`;const tl=ln(c,S.title,mw),th=tl.length*ts*1.1;
  c.font=`500 ${ts*.42}px ${S.font}`;const sl=ln(c,S.sub,mw),sh=sl.length*ts*.5;
  c.font=`500 40px ${S.font}`;const il=String(S.info||'').split('\n').filter(Boolean).flatMap(l=>ln(c,'• '+l,mw)),ih=il.length*52;
  const pr=S.price&&+S.priceVal?`$${(+S.priceVal).toFixed(2)}`+(S.bs?`  ·  ${Math.round(S.priceVal*bcvRate)} Bs`:''):'';
  const g=20,total=th+(sh?sh+g:0)+(ih?ih+g:0)+(pr?96+g:0)+(S.cta?80+g:0),fh=S.footOn&&S.foot?90:0;
  const LG=LOGO&&S.logoOn,lg=LG?S.logoSize+20:0;
- let y=tp==='top'?pad+(S.logoPos[0]==='t'?lg:0):tp==='center'?(H-total)/2:H-fh-pad-total;
+ let y=(tp==='top'?pad+(S.logoPos[0]==='t'?lg:0):tp==='center'?(H-total)/2:H-fh-pad-total)+(+S.textOffsetY||0);
  if(PH&&PH.complete&&PH.naturalWidth){
   let bx=0,by=0,bW=bw,bH=H,cover=true;
   if(white||mode==='promo'){bx=white?pad:bw*.1;bW=bw-2*bx;if(tp==='top'){by=y+total+30;bH=H-fh-pad-by}else{by=pad;bH=y-30-by}bH=Math.max(bH,150);cover=false}
@@ -86,13 +86,13 @@ function drawArt(cv,W,mode){
   c.drawImage(PH,bx+(bW-dw)/2+ +S.ox,by+(bH-dh)/2+ +S.oy,dw,dh);c.restore();
   if(mode==='full'){const g=c.createLinearGradient(0,tp==='top'?0:H,0,tp==='center'?H/2:(tp==='top'?H*.7:H*.3));g.addColorStop(0,`rgba(0,0,0,${S.dark/100})`);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,bw,H);}
  }else{c.save();c.fillStyle='#94a3b8';c.font='40px Inter';c.textAlign='center';c.textBaseline='middle';c.fillText('Sube la foto del producto',bw/2,H*.3);c.restore();}
- c.fillStyle=tx;c.font=`800 ${ts}px ${S.font}`;tl.forEach((l,i)=>c.fillText(l,ax,y+i*ts*1.1));y+=th+g;
- if(sh){c.font=`500 ${ts*.42}px ${S.font}`;c.globalAlpha=.85;sl.forEach((l,i)=>c.fillText(l,ax,y+i*ts*.5));c.globalAlpha=1;y+=sh+g;}
+ c.fillStyle=S.titleColor||tx;c.font=`800 ${ts}px ${S.font}`;tl.forEach((l,i)=>c.fillText(l,ax,y+i*ts*1.1));y+=th+g;
+ if(sh){c.font=`500 ${+S.subSize||ts*.42}px ${S.font}`;c.fillStyle=S.subColor||tx;c.globalAlpha=.95;sl.forEach((l,i)=>c.fillText(l,ax,y+i*ts*.5));c.globalAlpha=1;y+=sh+g;}
  if(ih){c.font=`500 40px ${S.font}`;il.forEach((l,i)=>c.fillText(l,ax,y+i*52));y+=ih+g;}
  const px=(w)=>al==='center'?ax-w/2:ax;
  if(pr){c.font=`800 58px ${S.font}`;const w=c.measureText(pr).width+60;c.fillStyle=S.acc;c.beginPath();c.roundRect(px(w),y,w,96,48);c.fill();c.fillStyle=ink(S.acc);c.textAlign='left';c.fillText(pr,px(w)+30,y+18);c.textAlign=al;y+=96+g;}
  if(S.cta){c.font=`700 38px ${S.font}`;const w=c.measureText(S.cta).width+70;c.strokeStyle=tx;c.lineWidth=4;c.beginPath();c.roundRect(px(w),y,w,80,40);c.stroke();c.fillStyle=tx;c.textAlign='left';c.fillText(S.cta,px(w)+35,y+20);c.textAlign=al;}
- if(S.badge){const R=105,bx=bw-pad-R,by=tp==='top'?H*.6:pad+R+(LOGO&&S.logoPos==='tr'?lg:0);c.fillStyle=S.acc;c.beginPath();c.arc(bx,by,R,0,7);c.fill();c.fillStyle=ink(S.acc);c.textAlign='center';c.font=`800 32px ${S.font}`;const bl=ln(c,S.badge,R*1.5);bl.forEach((l,i)=>c.fillText(l,bx,by-bl.length*19+i*38));}
+ if(S.badge){const R=+S.badgeSize||105,bx=bw-pad-R,by=tp==='top'?H*.6:pad+R+(LOGO&&S.logoPos==='tr'?lg:0);c.fillStyle=S.badgeColor||S.acc;c.beginPath();c.arc(bx,by,R,0,7);c.fill();c.fillStyle=S.badgeTextColor||ink(S.badgeColor||S.acc);c.textAlign='center';c.font=`800 ${Math.max(18,R*.3)}px ${S.font}`;const bl=ln(c,S.badge,R*1.5);bl.forEach((l,i)=>c.fillText(l,bx,by-bl.length*19+i*38));}
  if(LG){const r=LOGO.naturalWidth/LOGO.naturalHeight,h=+S.logoSize,w=h*r,x=S.logoPos[1]==='l'?pad:bw-pad-w,yy=S.logoPos[0]==='t'?pad:H-fh-pad-h;c.drawImage(LOGO._mono?tint(LOGO,white?'#111827':S.txt):LOGO,x,yy,w,h);}
  if(fh){c.fillStyle=S.footBg;c.fillRect(0,H-fh,bw,fh);c.fillStyle=S.footTx;c.font='500 30px Inter';c.textAlign='center';c.textBaseline='middle';c.fillText(S.foot,bw/2,H-fh/2,bw-pad);}
 }
@@ -256,7 +256,7 @@ function renderNohvaTemplateLibrary(){
 function setNohvaTemplateFilter(id){NOHVA_TEMPLATE_FILTER=id;const root=q('nohva-template-library');if(root)root.remove();renderNohvaTemplateLibrary();}
 function useNohvaTemplate(groupId,index){
  const group=NOHVA_TEMPLATE_GROUPS.find(g=>g.id===groupId),t=group&&group.items[index];if(!t)return;
- S.mode=t.mode;S.bg=t.bg;S.acc=t.acc;S.txt=t.mode==='white'?'#172033':'#ffffff';S.title=t.title;S.sub=t.sub;S.badge=t.badge;S.cta=t.cta;S.info='';S.priceVal=0;S.price=false;S.bs=false;S.align='center';S.pos='top';S.dark=48;S.footOn=true;
+ S.mode=t.mode;S.bg=t.bg;S.acc=t.acc;S.txt=t.mode==='white'?'#172033':'#ffffff';S.titleColor=S.txt;S.subColor=t.mode==='white'?'#475569':'#e2e8f0';S.badgeColor=t.acc;S.badgeTextColor='#07111f';S.badgeSize=105;S.subSize=42;S.textOffsetX=0;S.textOffsetY=0;S.title=t.title;S.sub=t.sub;S.badge=t.badge;S.cta=t.cta;S.info='';S.priceVal=0;S.price=false;S.bs=false;S.align='center';S.pos='top';S.dark=48;S.footOn=true;
  syncS();drawMain();
  const editor=q('d-canvas');if(editor)editor.scrollIntoView({behavior:'smooth',block:'center'});
  const log=q('d-log');if(log)log.innerText='Plantilla «'+t.name+'» cargada. Ahora agrega la foto y personaliza los textos.';
