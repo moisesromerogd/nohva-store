@@ -41,6 +41,8 @@ const FMT=[['1080x1080','Cuadrado 1:1'],['1080x1350','Vertical 4:5'],['1080x1920
 const POS=[['top','Arriba'],['center','Centro'],['bottom','Abajo']],COR=[['tl','Arriba izq.'],['tr','Arriba der.'],['bl','Abajo izq.'],['br','Abajo der.']];
 
 function buildStudio(){
+ renderNohvaTemplateLibrary();
+
  const f=(...a)=>fld(S,'data-k',...a);
  q('d-groups').innerHTML=
   grp('Formato y foto',f('fmt','Formato','sel',FMT)+f('zoom','Zoom de la foto','range',null,40,250)+f('ox','Mover horizontal','range',null,-500,500)+f('oy','Mover vertical','range',null,-500,500),true)+
@@ -203,3 +205,59 @@ function schedPub(){if(!q('p-date').value)return alert('Elige fecha y hora');pos
 const _tc={};
 
 function tint(im,col){if(_tc[col]&&_tc[col].s===im)return _tc[col].c;const t=document.createElement('canvas');t.width=im.naturalWidth;t.height=im.naturalHeight;const x=t.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,t.width,t.height);_tc[col]={s:im,c:t};return t;}
+
+
+/* Biblioteca inicial de plantillas Nohva Store */
+const NOHVA_TEMPLATE_GROUPS = [
+ {id:'product',name:'Promocionales de productos',desc:'Destaca un producto y motiva la compra.',icon:'fa-box-open',items:[
+  {name:'Producto destacado',tag:'MÁS VENDIDO',mode:'promo',bg:'#071b35',acc:'#16b9ed',title:'PRODUCTO\nDESTACADO',sub:'Calidad que te acompaña',badge:'DISPONIBLE',cta:'Pídelo hoy'},
+  {name:'Ficha de producto',tag:'CARACTERÍSTICAS',mode:'white',bg:'#f8fafc',acc:'#0ea5e9',title:'CONOCE SUS\nCARACTERÍSTICAS',sub:'Todo lo que necesitas saber',badge:'NUEVO',cta:'Consulta aquí'},
+  {name:'Producto premium',tag:'ESTILO ELEGANTE',mode:'full',bg:'#101827',acc:'#38bdf8',title:'DISEÑO Y\nTECNOLOGÍA',sub:'Descubre tu próximo favorito',badge:'EXCLUSIVO',cta:'Escríbenos'}
+ ]},
+ {id:'offers',name:'Ofertas y descuentos',desc:'Genera urgencia y capta la atención.',icon:'fa-tags',items:[
+  {name:'Oferta especial',tag:'PRECIO ANTES / AHORA',mode:'promo',bg:'#071b35',acc:'#ef4444',title:'OFERTA\nESPECIAL',sub:'Aprovecha esta oportunidad',badge:'¡AHORA!',cta:'Comprar ahora'},
+  {name:'Flash sale',tag:'TIEMPO LIMITADO',mode:'promo',bg:'#020817',acc:'#facc15',title:'FLASH\nSALE',sub:'Solo por tiempo limitado',badge:'-30%',cta:'Aprovecha ya'},
+  {name:'Descuento',tag:'PORCENTAJE',mode:'white',bg:'#ffffff',acc:'#dc2626',title:'DESCUENTOS\nESPECIALES',sub:'En productos seleccionados',badge:'HASTA 40%',cta:'Ver ofertas'},
+  {name:'Combo especial',tag:'PAQUETE',mode:'promo',bg:'#082747',acc:'#22d3ee',title:'COMBO\nESPECIAL',sub:'Llévalos juntos y ahorra más',badge:'COMBO',cta:'Pide el tuyo'},
+  {name:'Liquidación',tag:'ÚLTIMAS UNIDADES',mode:'promo',bg:'#111827',acc:'#facc15',title:'LIQUIDACIÓN\nDE STOCK',sub:'Últimas unidades disponibles',badge:'¡ÚLTIMAS!',cta:'No te quedes sin él'}
+ ]},
+ {id:'info',name:'Informativas',desc:'Explica beneficios, características y novedades.',icon:'fa-circle-info',items:[
+  {name:'Beneficios',tag:'VENTAJAS',mode:'white',bg:'#f8fafc',acc:'#0284c7',title:'BENEFICIOS\nPARA TI',sub:'Conoce todo lo que ofrece',badge:'CALIDAD',cta:'Más información'},
+  {name:'¿Por qué elegirlo?',tag:'ARGUMENTOS',mode:'promo',bg:'#0b1c34',acc:'#22d3ee',title:'¿POR QUÉ\nELEGIRLO?',sub:'Una excelente opción para ti',badge:'RECOMENDADO',cta:'Descúbrelo'},
+  {name:'Tips y cuidados',tag:'CONSEJOS',mode:'white',bg:'#f8fafc',acc:'#0ea5e9',title:'TIPS DE\nCUIDADO',sub:'Pequeños consejos para ti',badge:'GUÍA',cta:'Guarda este post'},
+  {name:'Novedad',tag:'EN TIENDA',mode:'promo',bg:'#06152b',acc:'#38bdf8',title:'NOVEDAD\nEN TIENDA',sub:'Descubre lo nuevo de Nohva',badge:'NUEVO',cta:'Conócelo'}
+ ]},
+ {id:'season',name:'Fechas especiales',desc:'Conecta con tus clientes en cada temporada.',icon:'fa-calendar-heart',items:[
+  {name:'Navidad',tag:'TEMPORADA',mode:'promo',bg:'#123b2b',acc:'#e8c77b',title:'FELIZ\nNAVIDAD',sub:'Gracias por ser parte de nuestra comunidad',badge:'',cta:'Con cariño, Nohva'},
+  {name:'Año nuevo',tag:'CELEBRACIÓN',mode:'promo',bg:'#071b35',acc:'#38bdf8',title:'¡BIENVENIDO\nNUEVO AÑO!',sub:'Nuevos sueños y proyectos',badge:'2027',cta:'Celebremos juntos'},
+  {name:'San Valentín',tag:'AMOR',mode:'white',bg:'#fff1f2',acc:'#e11d48',title:'SAN\nVALENTÍN',sub:'Regalos especiales para esa persona única',badge:'',cta:'Encuentra su regalo'},
+  {name:'Black Friday',tag:'PROMOCIÓN',mode:'promo',bg:'#080d18',acc:'#22d3ee',title:'BLACK\nFRIDAY',sub:'Descuentos increíbles',badge:'%',cta:'Ver seleccionados'},
+  {name:'Día de las Madres',tag:'TEMPORADA',mode:'white',bg:'#fff1f2',acc:'#ec4899',title:'DÍA DE LAS\nMADRES',sub:'El regalo ideal para quien siempre está contigo',badge:'',cta:'Sorpréndela'}
+ ]},
+ {id:'launch',name:'Presentación de productos',desc:'Presenta nuevos ingresos, colecciones y líneas.',icon:'fa-sparkles',items:[
+  {name:'Nuevo ingreso',tag:'LANZAMIENTO',mode:'promo',bg:'#06172d',acc:'#22d3ee',title:'NUEVO\nINGRESO',sub:'Descubre lo último en tienda',badge:'NUEVO',cta:'Disponible ahora'},
+  {name:'Colección skincare',tag:'BELLEZA',mode:'white',bg:'#faf5ff',acc:'#a855f7',title:'NUEVA\nCOLECCIÓN',sub:'Cuidado y belleza para tu piel',badge:'BIOAQUA',cta:'Descúbrela'},
+  {name:'Línea tecnología',tag:'TECNOLOGÍA',mode:'promo',bg:'#071b35',acc:'#38bdf8',title:'LÍNEA\nTECNOLOGÍA',sub:'Todo conectado contigo',badge:'TECH',cta:'Ver productos'},
+  {name:'Línea belleza',tag:'SKINCARE',mode:'white',bg:'#fff1f2',acc:'#ec4899',title:'LÍNEA\nBELLEZA',sub:'Cuida de ti todos los días',badge:'BEAUTY',cta:'Conócela'},
+  {name:'Accesorios',tag:'ESENCIALES',mode:'promo',bg:'#0b1b31',acc:'#22d3ee',title:'ACCESORIOS\nESENCIALES',sub:'Todo lo que necesitas para tu día',badge:'IMPRESCINDIBLES',cta:'Ver colección'}
+ ]}
+];
+let NOHVA_TEMPLATE_FILTER='all';
+function renderNohvaTemplateLibrary(){
+ const root=q('tab-design'); if(!root||q('nohva-template-library'))return;
+ const shell=document.createElement('div');shell.id='nohva-template-library';shell.className='mb-5 space-y-4';
+ shell.innerHTML='<div class="card space-y-3"><div class="flex flex-wrap items-center justify-between gap-3"><div><h3 class="text-base font-bold text-white"><i class="fa-solid fa-layer-group text-cyan-400 mr-2"></i>Biblioteca de plantillas Nohva</h3><p class="text-xs mt-1" style="color:var(--muted)">Elige una composición para cargarla en el editor y personalizarla.</p></div><span class="text-xs text-slate-400">25 diseños base · 5 categorías</span></div><div id="nohva-template-filters" class="flex flex-wrap gap-2"></div></div><div id="nohva-template-groups" class="space-y-4"></div>';
+ root.insertBefore(shell,root.firstElementChild);
+ const filters=[{id:'all',name:'Todas'}].concat(NOHVA_TEMPLATE_GROUPS.map(g=>({id:g.id,name:g.name})));
+ q('nohva-template-filters').innerHTML=filters.map(f=>'<button class="'+(f.id===NOHVA_TEMPLATE_FILTER?'btn':'btn2')+'" onclick="setNohvaTemplateFilter(\''+f.id+'\')">'+f.name+'</button>').join('');
+ const groups=NOHVA_TEMPLATE_GROUPS.filter(g=>NOHVA_TEMPLATE_FILTER==='all'||g.id===NOHVA_TEMPLATE_FILTER);
+ q('nohva-template-groups').innerHTML=groups.map(g=>'<section class="card space-y-3"><div class="flex items-center gap-2"><i class="fa-solid '+g.icon+' text-cyan-400"></i><div><h4 class="text-sm font-bold text-white">'+g.name+'</h4><p class="text-[11px]" style="color:var(--muted)">'+g.desc+'</p></div></div><div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">'+g.items.map((t,i)=>'<button class="nohva-template-card text-left rounded-xl overflow-hidden border border-slate-700 hover:border-cyan-400 transition" onclick="useNohvaTemplate(\''+g.id+'\','+i+')"><div class="p-3 flex flex-col justify-between text-center" style="aspect-ratio:4/5;background:linear-gradient(145deg,'+t.bg+','+t.bg+' 55%, '+t.acc+')"><span class="text-[9px] tracking-widest font-bold" style="color:'+t.acc+'">NOHVA STORE</span><div><div class="font-black leading-tight text-sm sm:text-base whitespace-pre-line" style="color:'+(t.mode==='white'?'#172033':'#fff')+'">'+t.title+'</div><div class="text-[9px] mt-2" style="color:'+(t.mode==='white'?'#475569':'#e2e8f0')+'">'+t.sub+'</div></div><span class="self-center rounded-full px-2 py-1 text-[9px] font-black" style="background:'+t.acc+';color:#07111f">'+(t.badge||'NOHVA')+'</span></div><div class="p-2 bg-slate-950"><div class="text-xs font-semibold text-white">'+t.name+'</div><div class="text-[10px] text-slate-400">'+t.tag+'</div><div class="text-[10px] text-cyan-300 mt-1">Usar plantilla →</div></div></button>').join('')+'</div></section>').join('');
+}
+function setNohvaTemplateFilter(id){NOHVA_TEMPLATE_FILTER=id;const root=q('nohva-template-library');if(root)root.remove();renderNohvaTemplateLibrary();}
+function useNohvaTemplate(groupId,index){
+ const group=NOHVA_TEMPLATE_GROUPS.find(g=>g.id===groupId),t=group&&group.items[index];if(!t)return;
+ S.mode=t.mode;S.bg=t.bg;S.acc=t.acc;S.txt=t.mode==='white'?'#172033':'#ffffff';S.title=t.title;S.sub=t.sub;S.badge=t.badge;S.cta=t.cta;S.info='';S.priceVal=0;S.price=false;S.bs=false;S.align='center';S.pos='top';S.dark=48;S.footOn=true;
+ syncS();drawMain();
+ const editor=q('d-canvas');if(editor)editor.scrollIntoView({behavior:'smooth',block:'center'});
+ const log=q('d-log');if(log)log.innerText='Plantilla «'+t.name+'» cargada. Ahora agrega la foto y personaliza los textos.';
+}
