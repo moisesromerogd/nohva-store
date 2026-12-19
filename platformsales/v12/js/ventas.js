@@ -604,35 +604,7 @@ function editRecalc() {
 
 async function submitEditSale(e) {
   e.preventDefault();
-  const s = sales.find(x => x.id === EDIT_SALE_ID); if (!s) return;
-  const client = q('edit-client').value.trim();
-  if (!client) return uiAlert('Escribe el nombre del cliente.', 'warning');
-  const total = round2(editLines.reduce((a, l) => a + l.qty * l.price, 0) + Math.max(0,parseFloat(q('edit-delivery')?.value)||0));
-  if (total < s.paid - 0.004) return uiAlert(`El nuevo total ($${total.toFixed(2)}) es menor a lo ya cobrado ($${s.paid.toFixed(2)}).\nSi cobraste de más, quita un pago desde el Historial y vuelve a intentar.`, 'warning');
-  const bal = round2(total - s.paid);
-  if (bal > 0.004 && !q('edit-due').value) return uiAlert('Elige la fecha límite para pagar el saldo pendiente.', 'warning');
-
-  // Ajuste de inventario por cambios de cantidad
-  const diffs = editLines.map(l => ({ p: products.find(x => x.name === l.product), d: l.qty - l.oldQty })).filter(x => x.p && x.d !== 0);
-  const short = diffs.filter(x => x.d > 0 && x.p.stock < x.d).map(x => x.p.name);
-  if (short.length && !(await uiConfirm('No hay stock suficiente de: ' + short.join(', ') + '.\n¿Guardar los cambios de todas formas?', { title: 'Stock insuficiente', ok: 'Guardar igual' }))) return;
-  diffs.forEach(x => { x.p.stock = Math.max(0, x.p.stock - x.d); });
-
-  s.client = client;
-  s.phone = q('edit-phone').value.trim();
-  s.deliveryUSD = round2(Math.max(0,parseFloat(q('edit-delivery').value)||0));
-  s.channel = q('edit-channel').value;
-  s.method = q('edit-method').value;
-  editLines.forEach((l, i) => { s.items[i].qty = l.qty; s.items[i].price = round2(l.price); });
-  normalizeSale(s);
-  if (s.balance > 0.004) {
-    const due = q('edit-due').value;
-    if (due && due !== s.dueDate) { s.dueDate = due; s.dueLabel = DUE_LABELS.custom; }
-    else if (!s.dueDate) { s.dueDate = dueFrom('q1'); s.dueLabel = DUE_LABELS.q1; }
-  }
-  closeEditSale();
-  refreshAll(); renderInventoryTable();
-  uiDialog({ type: 'success', title: 'Venta actualizada', msg: `${s.id} · ${s.client}`, auto: 1800, cancelValue: true, buttons: [{ text: 'Listo', value: true, primary: true }] });
+  uiAlert('La edición de ventas está temporalmente deshabilitada mientras terminamos su operación transaccional en Supabase. No se guardaron cambios.', 'warning');
 }
 
 async function delSale(id) {
