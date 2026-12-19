@@ -441,6 +441,16 @@
  <input id="cfg-inv-rif" class="inp" placeholder="RIF (opcional)">
  <input id="cfg-inv-msg" class="inp" placeholder="Mensaje de agradecimiento">
  <button class="btn" onclick="saveCfg()">Guardar ajustes</button>
+ <div class="border-t border-slate-700 pt-4 mt-4 space-y-3" data-owner-only>
+  <h3 class="font-display font-bold text-white"><i class="fa-solid fa-shield-halved text-amber-300 mr-2"></i>Seguridad de cuentas</h3>
+  <p class="text-xs text-slate-400">Restablece la contraseña de la cuenta propietaria de Shannon. Esta acción solo está autorizada para Moisés y no modifica su perfil ni sus registros.</p>
+  <label class="block text-xs text-slate-300" for="owner-shannon-new-password">Nueva contraseña de Shannon</label>
+  <input id="owner-shannon-new-password" type="password" autocomplete="new-password" minlength="12" maxlength="128" class="inp" placeholder="Mínimo 12 caracteres">
+  <label class="block text-xs text-slate-300" for="owner-shannon-confirm-password">Confirmar contraseña</label>
+  <input id="owner-shannon-confirm-password" type="password" autocomplete="new-password" minlength="12" maxlength="128" class="inp" placeholder="Repite la nueva contraseña">
+  <button type="button" class="btn" onclick="resetShannonOwnerPassword()">Restablecer contraseña de Shannon</button>
+  <p id="owner-shannon-password-status" class="text-xs text-slate-400" aria-live="polite"></p>
+ </div>
  <h3 class="font-display font-bold text-white pt-3">Respaldo de datos</h3>
  <p class="text-xs text-slate-400">Tus datos se guardan en este navegador. Descarga un respaldo cada semana.</p>
  <div class="flex gap-2"><button class="btn2" onclick="exportData()">Descargar respaldo</button><label class="btn2 cursor-pointer">Restaurar<input type="file" accept=".json" class="hidden" onchange="importData(event)"></label></div>
@@ -764,6 +774,7 @@
   <script src="js/marketing.js"></script>
   <script src="js/diseno.js"></script>
   <script src="js/notas.js"></script>
+  <script src="js/owner-security.js"></script>
   <script src="js/ia.js"></script>
   <script src="js/app.js"></script>
 
