@@ -708,12 +708,15 @@
   <div id="modal-prod" class="fixed inset-0 z-50 bg-slate-950/80 hidden items-center justify-center p-4">
  <form onsubmit="saveProd(event)" class="card w-full max-w-lg space-y-4" style="max-height:92vh;overflow-y:auto">
   <div class="flex items-center justify-between"><h3 id="pf-title" class="font-display font-bold text-white text-lg"></h3><button type="button" class="btn2" onclick="closeProd()">Cerrar</button></div>
-  <div class="flex gap-3 items-center"><img id="pf-img" class="w-24 h-24 rounded-xl object-cover" style="background:var(--surface2)" onerror="this.style.visibility='hidden'" onload="this.style.visibility='visible'"><div class="space-y-2 flex-1"><label class="btn2 inline-block cursor-pointer">Subir foto<input type="file" accept="image/*" class="hidden" onchange="pfFile(event)"></label><input id="pf-url" class="inp" placeholder="o pega el enlace de una imagen" oninput="pfUrl()"></div>
+  <div class="flex gap-3 items-center">
+   <img id="pf-img" class="w-24 h-24 rounded-xl object-cover flex-shrink-0" style="background:var(--surface2)" onerror="this.style.visibility='hidden'" onload="this.style.visibility='visible'">
+   <div class="space-y-2 flex-1 min-w-0"><label class="btn2 inline-block cursor-pointer">Subir foto<input type="file" accept="image/*" class="hidden" onchange="pfFile(event)"></label><input id="pf-url" class="inp" placeholder="o pega el enlace de una imagen" oninput="pfUrl()"></div>
+  </div>
   <div class="rounded-xl border border-slate-700/80 p-3 space-y-3">
-   <div class="flex items-center justify-between gap-2"><div><h4 class="text-sm font-bold text-white">Galería del producto</h4><p class="text-[11px] text-slate-400">Guarda varias fotos y elige cuál será la principal.</p></div><label class="btn2 cursor-pointer whitespace-nowrap"><i class="fa-solid fa-images mr-1"></i>Agregar fotos<input id="pf-gallery-files" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple class="hidden" onchange="uploadProductGalleryFiles(event)"></label></div>
-   <div id="pf-gallery" class="grid grid-cols-3 sm:grid-cols-4 gap-2"><p class="col-span-full text-xs text-slate-500">Guarda primero el producto para habilitar su galería.</p></div>
+   <div class="flex items-center justify-between gap-2"><div><h4 class="text-sm font-bold text-white">Galería del producto</h4><p class="text-[11px] text-slate-400">Selecciona una foto para verla en grande.</p></div><label class="btn2 cursor-pointer whitespace-nowrap"><i class="fa-solid fa-images mr-1"></i>Agregar fotos<input id="pf-gallery-files" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple class="hidden" onchange="uploadProductGalleryFiles(event)"></label></div>
+   <div id="pf-gallery" class="grid grid-cols-3 gap-3"><p class="col-span-full text-xs text-slate-500">Guarda primero el producto para habilitar su galería.</p></div>
    <p id="pf-gallery-status" class="text-[11px] text-slate-400"></p>
-  </div></div>
+  </div>
   <div class="grid grid-cols-2 gap-3">
    <div><span class="lbl">ID</span><input id="pf-id" class="inp" required></div>
    <div><span class="lbl">Categoría</span><select id="pf-cat" class="inp" required onchange="updateNewProductCode()"></select></div>
