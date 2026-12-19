@@ -318,10 +318,10 @@ async function handleNewSaleSubmit(e) {
   };
   if(payload.items.some(item=>!item.productId))return uiAlert('Uno de los productos no está vinculado al inventario central. Actualiza la página e inténtalo de nuevo.','warning');
   try {
-    await window.NohvaData.createSaleWithStock(payload);
+    const createdSaleId=await window.NohvaData.createSaleWithStock(payload);
     const fresh=await window.NohvaData.loadPlatformData();
     products=fresh.products;sales=fresh.sales;
-    const sale=sales[0];
+    const sale=sales.find(item=>item.dbId===createdSaleId)||sales[0];
     closeNewSaleModal();populateProductSelects();refreshAll();renderInventoryTable();renderSalesTable();
     const msg=[`${sale.id} · ${sale.client}`,...(discount>0?[`Subtotal ${subtotal.toFixed(2)} · Descuento ${discount.toFixed(2)}`]:[]),...(delivery>0?[`Delivery ${delivery.toFixed(2)}`]:[]),`Total ${sale.amountUSD.toFixed(2)}`];
     if(sale.balance>0.004)msg.push(`Saldo pendiente $${sale.balance.toFixed(2)} · vence ${fmtD(dueDate)}`);
