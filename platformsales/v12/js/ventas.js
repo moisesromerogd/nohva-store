@@ -53,18 +53,18 @@ function renderSalesTable(data = sales) {
     tbody.appendChild(tr);
   });
 
-  renderSalesSummary();
+  renderSalesSummary(data);
   renderDebtors();
   updateKpis();
 }
 
-function renderSalesSummary() {
+function renderSalesSummary(rows = sales) {
   const box = document.getElementById('sales-summary'); if (!box) return;
-  sales.forEach(normalizeSale);
-  const tot = sales.reduce((a, s) => a + s.amountUSD, 0), cob = sales.reduce((a, s) => a + s.paid, 0), pen = sales.reduce((a, s) => a + s.balance, 0);
-  const np = sales.filter(s => s.balance > 0.004).length, nv = sales.filter(isOverdue).length;
+  rows.forEach(normalizeSale);
+  const tot = rows.reduce((a, s) => a + s.amountUSD, 0), cob = rows.reduce((a, s) => a + s.paid, 0), pen = rows.reduce((a, s) => a + s.balance, 0);
+  const np = rows.filter(s => s.balance > 0.004).length, nv = rows.filter(isOverdue).length;
   const card = (t, v, sub, cls, click) => `<div ${click ? `onclick="${click}" style="cursor:pointer" title="Ver clientes que deben"` : ''} class="bg-slate-900/80 border border-slate-800 rounded-xl p-3"><p class="text-[11px] text-slate-400">${t}</p><p class="text-lg font-bold ${cls}">${v}</p><p class="text-[10px] text-slate-500">${sub}</p></div>`;
-  box.innerHTML = card('Vendido', '$' + tot.toFixed(2), `${sales.length} ventas`, 'text-white')
+  box.innerHTML = card('Vendido', '$' + tot.toFixed(2), `${rows.length} ventas en este filtro`, 'text-white')
     + card('Cobrado', '$' + cob.toFixed(2), 'Dinero que ya entró', 'text-emerald-400')
     + card('Por cobrar', '$' + pen.toFixed(2), np ? `${np} venta${np > 1 ? 's' : ''} con saldo${nv ? ` · ${nv} vencida${nv > 1 ? 's' : ''}` : ''}` : 'Nadie te debe nada', pen > 0 ? (nv ? 'text-rose-400' : 'text-amber-300') : 'text-slate-200', pen > 0 ? "setSalesView('debt')" : '');
 }
