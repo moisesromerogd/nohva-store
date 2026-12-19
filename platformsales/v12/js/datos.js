@@ -9,18 +9,9 @@ let bcvRate = 36.50;
 let categories = [{name:'Tecnología',code:'TEC'},{name:'Belleza',code:'BEL'},{name:'Calzado',code:'CAL'},{name:'Accesorios',code:'ACC'}];
 try{const savedCats=JSON.parse(localStorage.getItem('nohva_categories')||'null');if(Array.isArray(savedCats)&&savedCats.length)categories=savedCats;}catch(e){}
 
-let products = [
-  { id: 'PROD-01', name: 'Reloj Inteligente Pro Max', category: 'Tecnología', costUSD: 18.00, priceUSD: 35.00, stock: 8, img: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&auto=format&fit=crop&q=80' },
-  { id: 'PROD-02', name: 'Audífonos Bluetooth Wireless', category: 'Tecnología', costUSD: 10.00, priceUSD: 22.50, stock: 15, img: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&auto=format&fit=crop&q=80' },
-  { id: 'PROD-03', name: 'Zapatillas Urban Sneakers', category: 'Calzado', costUSD: 22.00, priceUSD: 45.00, stock: 2, img: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&auto=format&fit=crop&q=80' },
-  { id: 'PROD-04', name: 'Powerbank 20.000 mAh Carga Rápida', category: 'Accesorios', costUSD: 9.00, priceUSD: 18.00, stock: 1, img: 'https://images.unsplash.com/photo-1609592424109-dd9892f1b177?w=500&auto=format&fit=crop&q=80' }
-];
+let products = [];
 
-let sales = [
-  { id: 'VEN-1001', client: 'María Rodríguez', product: 'Reloj Inteligente Pro Max', qty: 1, method: 'Pago Móvil', amountUSD: 35.00, channel: 'Instagram', date: 'Hoy, 10:15 AM', status: 'Concretado' },
-  { id: 'VEN-1002', client: 'José Luis Torrealba', product: 'Zapatillas Urban Sneakers', qty: 1, method: 'Divisas $', amountUSD: 45.00, channel: 'FB Marketplace', date: 'Hoy, 11:30 AM', status: 'Concretado' },
-  { id: 'VEN-1003', client: 'Ana Gabriela Gómez', product: 'Audífonos Bluetooth Wireless', qty: 1, method: 'USDT', amountUSD: 22.50, channel: 'WhatsApp', date: 'Ayer', status: 'Concretado' }
-];
+let sales = [];
 
 let activeAds = [
   { id: 'AD-01', name: 'Campaña Reloj Pro Max - Retargeting', budget: '$5.00 /día', clicks: 340, salesCount: 12, status: 'Activa' },
@@ -83,11 +74,11 @@ const isOverdue = s => s.balance > 0.004 && s.dueDate && s.dueDate < isoLocal(ne
 
 /* ---- Carga y guardado (localStorage) ---- */
 
-try{const d=JSON.parse(localStorage.getItem(K)||'null');if(d){products=d.products||products;sales=d.sales||sales;activeAds=d.ads||activeAds;bcvRate=d.bcv||bcvRate;posts=d.posts||[];expenses=d.expenses||[];cfg=Object.assign(cfg,d.cfg||{});}}catch(e){}
+try{const d=JSON.parse(localStorage.getItem(K)||'null');if(d){activeAds=d.ads||activeAds;bcvRate=d.bcv||bcvRate;posts=d.posts||[];expenses=d.expenses||[];cfg=Object.assign(cfg,d.cfg||{});}}catch(e){}
 
 sales.forEach(normalizeSale);
 
-function save(){try{localStorage.setItem(K,JSON.stringify({products,sales,ads:activeAds,bcv:bcvRate,posts,expenses,cfg}))}catch(e){}}
+function save(){try{localStorage.setItem(K,JSON.stringify({ads:activeAds,bcv:bcvRate,posts,expenses,cfg}))}catch(e){}}
 
 setInterval(save,1500);
 
