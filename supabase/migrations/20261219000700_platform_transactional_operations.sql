@@ -28,7 +28,7 @@ begin
   on conflict (id) do update set
     name=excluded.name, category=excluded.category,
     sale_price_usd=excluded.sale_price_usd, image_url=excluded.image_url,
-    updated_by=auth.uid(), updated_at=now();
+    updated_by=auth.uid(), updated_at=now(), active=true;
 
   insert into public.platform_inventory_costs(product_id,cost_usd,updated_by)
   values(trim(p_id),round(p_cost_usd,2),auth.uid())
