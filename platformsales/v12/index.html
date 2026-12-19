@@ -89,6 +89,7 @@
 <button onclick="switchTab('clients')" id="nav-clients" class="nav-btn w-full flex items-center px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60"><i class="fa-solid fa-users w-5 text-sky-400 mr-3"></i>Clientes</button>
 <button onclick="switchTab('finance')" id="nav-finance" class="nav-btn w-full flex items-center px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60"><i class="fa-solid fa-sack-dollar w-5 text-lime-400 mr-3"></i>Gastos y ganancia</button>
 <button onclick="switchTab('notes')" id="nav-notes" data-owner-only class="nav-btn w-full flex items-center px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60"><i class="fa-solid fa-note-sticky w-5 text-amber-300 mr-3"></i>Notas privadas</button>
+<button onclick="switchTab('banks')" id="nav-banks" class="nav-btn w-full flex items-center px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60"><i class="fa-solid fa-building-columns w-5 text-sky-400 mr-3"></i>Cuentas bancarias</button>
 <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn w-full flex items-center px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60"><i class="fa-solid fa-gear w-5 text-slate-400 mr-3"></i>Ajustes y respaldo</button>
 </nav>
       </div>
@@ -414,17 +415,21 @@
  </div>
 </section>
 
-<section id="tab-settings" class="tab-content space-y-4 hidden"><div class="card space-y-3 max-w-2xl">
- <h3 class="font-display font-bold text-white pt-3">Cuentas bancarias</h3>
- <p class="text-xs text-slate-400">Registra tus cuentas de cobro. La cuenta predeterminada se usará al copiar los datos de pago.</p>
- <div id="payment-accounts-manager" class="space-y-3"></div>
- <div data-owner-only class="rounded-xl border border-slate-700 p-3 space-y-2">
-  <input id="pa-label" class="inp" placeholder="Nombre para identificar la cuenta (ej. Pago Móvil principal)">
-  <select id="pa-type" class="inp" onchange="paymentAccountTypeChanged()"><option value="pago_movil">Pago Móvil</option><option value="transferencia">Transferencia bancaria</option></select>
+<section id="tab-banks" class="tab-content space-y-5 hidden">
+ <div><h2 class="font-display text-lg font-bold text-white">Cuentas bancarias</h2><p class="text-sm text-slate-400">Administra tus métodos de cobro y elige cuál se utilizará por defecto al copiar los datos de pago.</p></div>
+ <div data-owner-only class="card space-y-3">
+  <h3 class="font-display font-bold text-white" id="pa-form-title">Agregar cuenta bancaria</h3>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+   <input id="pa-label" class="inp" placeholder="Nombre para identificar la cuenta (ej. Pago Móvil principal)">
+   <select id="pa-type" class="inp" onchange="paymentAccountTypeChanged()"><option value="pago_movil">Pago Móvil</option><option value="transferencia">Transferencia bancaria</option></select>
+  </div>
   <div id="pa-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-  <button type="button" class="btn" onclick="savePaymentAccount()">Guardar cuenta</button>
-  <button type="button" class="btn2 hidden" id="pa-cancel-edit" onclick="cancelPaymentAccountEdit()">Cancelar edición</button>
+  <div class="flex flex-wrap gap-2"><button type="button" class="btn" onclick="savePaymentAccount()">Guardar cuenta</button><button type="button" class="btn2 hidden" id="pa-cancel-edit" onclick="cancelPaymentAccountEdit()">Cancelar edición</button></div>
  </div>
+ <div><div class="flex items-center justify-between mb-3"><h3 class="font-display font-bold text-white">Cuentas guardadas</h3><span id="pa-count" class="text-xs text-slate-400"></span></div><div id="payment-accounts-manager" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div></div>
+</section>
+
+<section id="tab-settings" class="tab-content space-y-4 hidden"><div class="card space-y-3 max-w-2xl">
  <h3 class="font-display font-bold text-white">Footer fijo y tono</h3>
  <textarea id="cfg-footer" rows="2" class="inp"></textarea>
  <input id="cfg-wa" class="inp" placeholder="Tu número de WhatsApp con código (ej. 584121234567)">
