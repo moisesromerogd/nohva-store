@@ -17,11 +17,13 @@ set public = true,
 create table if not exists public.platform_product_images (
   id uuid primary key default gen_random_uuid(),
   product_id text not null,
-  storage_path text not null unique,
+  storage_path text unique,
+  source_url text,
   is_primary boolean not null default false,
   sort_order integer not null default 0,
   uploaded_by uuid not null default auth.uid() references auth.users(id) on delete restrict,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  check ((storage_path is not null) <> (source_url is not null))
 );
 
 create index if not exists platform_product_images_product_order_idx
