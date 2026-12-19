@@ -103,12 +103,13 @@ window.onload = async function(){
     sessionValidated = true;
     // The legacy v12 business modules still use browser localStorage.
     // Until role-filtered Supabase data is fully integrated, employees must not enter this UI.
-    if (auth.profile.role !== 'owner') {
+    if (!window.nohvaIsOwner()) {
       document.body.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:#0f172a;color:#fff;font-family:Inter,Arial,sans-serif"><section style="max-width:520px;text-align:center"><h1 style="font-size:24px;font-weight:700;margin-bottom:12px">Acceso de empleado en preparación</h1><p style="color:#cbd5e1;line-height:1.6">Estamos terminando la conexión segura de ventas, inventario y abonos por usuario. Por seguridad, esta versión anterior todavía no habilita el acceso de empleados.</p><p style="color:#94a3b8;margin-top:12px">Contacta a un propietario para más información.</p><button onclick="window.nohvaSupabase.auth.signOut().then(()=>location.replace(\'../login.html\'))" style="margin-top:20px;padding:10px 16px;border-radius:8px;background:#4f46e5;color:white">Cerrar sesión</button></section></main>';
       return;
     }
     init();
     nohvaGuardOwnerElements();
+    nohvaGuardSuperadminElements();
   } catch (error) {
     console.error(sessionValidated ? 'La sesión es válida, pero falló el arranque de Nohva Platform:' : 'No se pudo validar la sesión de Nohva Platform:', error);
     const detail = error && error.message ? String(error.message) : 'Error desconocido';
