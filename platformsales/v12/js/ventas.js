@@ -69,6 +69,49 @@ function renderSalesSummary() {
     + card('Por cobrar', '$' + pen.toFixed(2), np ? `${np} venta${np > 1 ? 's' : ''} con saldo${nv ? ` · ${nv} vencida${nv > 1 ? 's' : ''}` : ''}` : 'Nadie te debe nada', pen > 0 ? (nv ? 'text-rose-400' : 'text-amber-300') : 'text-slate-200', pen > 0 ? "setSalesView('debt')" : '');
 }
 
+
+function saleDateISO(s) {
+  if (s.created && /^\\d{4}-\\d{2}-\\d{2}$/.test(s.created)) return s.created;
+  if (s.date && /^\\d{4}-\\d{2}-\\d{2}$/.test(s.date)) return s.date;
+  return '';
+}
+function getSalesInDateRange() {
+  const from=q('sales-filter-from')?.value||'', to=q('sales-filter-to')?.value||'', month=q('sales-filter-month')?.value||'';
+  return sales.filter(s => {
+    const d=saleDateISO(s);
+    if (!d) return !from && !to && !month;
+    if (month && d.slice(0,7)!==month) return false;
+    if (from && d<from) return false;
+    if (to && d>to) return false;
+    return true;
+  });
+}
+function applySalesDateFilter() {
+  const month=q('sales-filter-month')?.value||'';
+  if(month){q('sales-filter-from').value='';q('sales-filter-to').value='';}
+  else if(q('sales-filter-from').value||q('sales-filter-to').value) q('sales-filter-month').value='';
+  const rows=getSalesInDateRange();
+  const note=q('sales-filter-note');
+  if(note) note.innerText=`Mostrando ${rows.length} de ${sales.length} ventas según el período seleccionado.`;
+  renderSalesTable(rows);
+}
+function clearSalesDateFilter() {
+  q('sales-filter-month').value='';q('sales-filter-from').value='';q('sales-filter-to').value='';
+  applySalesDateFilter();
+}
+function printSalesReport() {
+  const rows=getSalesInDateRange().map(s=>{normalizeSale(s);return s;});
+  const total=rows.reduce((a,s)=>a+s.amountUSD,0), collected=rows.reduce((a,s)=>a+s.paid,0), pending=rows.reduce((a,s)=>a+s.balance,0);
+  const discounts=rows.reduce((a,s)=>a+(+s.discountUSD||0),0);
+  const from=q('sales-filter-from')?.value||'', to=q('sales-filter-to')?.value||'', month=q('sales-filter-month')?.value||'';
+  const period=month?month:(from||to)?`${from||'Inicio'} al ${to||'Hoy'}`:'Todas las fechas';
+  const escHtml=v=>String(v??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+  const tr=rows.map(s=>`<tr><td>${escHtml(s.id)}</td><td>${escHtml(saleDateISO(s)||s.date||'—')}</td><td>${escHtml(s.client)}</td><td>${escHtml(s.product)}</td><td>${money(s.discountUSD||0)}</td><td>${money(s.amountUSD)}</td><td>${money(s.paid)}</td><td>${money(s.balance)}</td><td>${escHtml(s.method)}</td></tr>`).join('');
+  const w=window.open('','_blank'); if(!w)return uiAlert('Permite las ventanas emergentes para generar el reporte.','warning');
+  w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Reporte de ventas Nohva</title><style>body{font:13px Arial,sans-serif;color:#172033;padding:28px}h1{margin:0 0 5px}small{color:#64748b}.stats{display:flex;gap:24px;margin:24px 0}.stats div{padding:12px;border:1px solid #cbd5e1;border-radius:8px;min-width:120px}table{width:100%;border-collapse:collapse;font-size:11px}th,td{padding:8px;border-bottom:1px solid #e2e8f0;text-align:left}th{background:#f1f5f9}.actions{margin:0 0 20px}@media print{.actions{display:none}body{padding:0}}</style></head><body><div class="actions"><button onclick="window.print()">Imprimir / Guardar como PDF</button></div><h1>Nohva Store · Reporte de ventas</h1><small>Período: ${escHtml(period)} · Generado: ${new Date().toLocaleString('es-VE')}</small><div class="stats"><div>Ventas<strong><br>${rows.length}</strong></div><div>Vendido<strong><br>${money(total)}</strong></div><div>Descuentos<strong><br>${money(discounts)}</strong></div><div>Cobrado<strong><br>${money(collected)}</strong></div><div>Por cobrar<strong><br>${money(pending)}</strong></div></div><table><thead><tr><th>ID</th><th>Fecha</th><th>Cliente</th><th>Productos</th><th>Descuento</th><th>Total</th><th>Cobrado</th><th>Saldo</th><th>Método</th></tr></thead><tbody>${tr||'<tr><td colspan="9">No hay ventas para este período.</td></tr>'}</tbody></table><script>window.onload=()=>setTimeout(()=>window.print(),250)<\\/script></body></html>`);
+  w.document.close();
+}
+
 function filterSalesTable() {
   const query = document.getElementById('sales-search-input').value.toLowerCase();
   const filtered = sales.filter(s => 
@@ -179,7 +222,12 @@ function addSaleLine() { saleLines.push(newLine()); renderSaleLines(); recalcSal
 
 function lineDel(i) { saleLines.splice(i, 1); renderSaleLines(); recalcSale(); }
 
-function saleTotal() { return round2(saleLines.reduce((a, l) => a + l.qty * l.price, 0)); }
+function saleSubtotal() { return round2(saleLines.reduce((a, l) => a + l.qty * l.price, 0)); }
+function saleDiscount() {
+  const subtotal=saleSubtotal(), type=q('sale-discount-type')?.value||'none', value=Math.max(0,parseFloat(q('sale-discount-value')?.value)||0);
+  return round2(Math.min(subtotal,type==='percent'?subtotal*value/100:type==='amount'?value:0));
+}
+function saleTotal() { return round2(saleSubtotal()-saleDiscount()); }
 
 function recalcSale() {
   const total = saleTotal(), pi = document.getElementById('sale-paid');
@@ -249,7 +297,7 @@ async function handleNewSaleSubmit(e) {
   const s = {
     id: `VEN-${nextN}`,
     client: document.getElementById('sale-client-name').value.trim(),
-    items, method, paid, dueDate, dueLabel,
+    items, method, paid, dueDate, dueLabel, subtotalUSD:subtotal, discountUSD:discount, discountType:q('sale-discount-type').value, discountValue:+q('sale-discount-value').value||0,
     channel: document.getElementById('sale-channel').value,
     date: 'Justo ahora', created: isoLocal(new Date()), createdTime: nowHM(),
     payments: paid > 0 ? [Object.assign({ amt: paid, date: isoLocal(new Date()), time: nowHM(), method }, readPayExtra('sale', paid, rawPaid > total + 0.004))] : []
@@ -262,7 +310,7 @@ async function handleNewSaleSubmit(e) {
   closeNewSaleModal();
   refreshAll();
   renderInventoryTable();
-  const msg = [`${s.id} · ${s.client}`, `Total $${s.amountUSD.toFixed(2)}`];
+  const msg = [`${s.id} · ${s.client}`, ...(discount>0?[`Subtotal ${subtotal.toFixed(2)} · Descuento ${discount.toFixed(2)}`]:[]), `Total ${s.amountUSD.toFixed(2)}`];
   if (balance > 0.004) msg.push(`Saldo pendiente $${balance.toFixed(2)} · vence ${fmtD(dueDate)}`);
   const act = await uiDialog({ type: 'success', title: '¡Venta realizada con éxito!', msg: msg.join('\n'), cancelValue: 'ok',
     buttons: [{ text: 'Imprimir factura', value: 'print' }, { text: 'Listo', value: 'ok', primary: true }] });
