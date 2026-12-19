@@ -68,6 +68,16 @@ function drawArt(cv,W,mode){
  const pad=70,mw=bw-pad*2,white=mode==='white',tx=white?'#111827':S.txt;
  const tp=mode==='full'?S.pos:(S.pos==='top'?'top':'bottom');
  c.fillStyle=white?'#ffffff':S.bg;c.fillRect(0,0,bw,H);
+
+ if(S.layout==='editorial'){c.fillStyle=S.acc;c.globalAlpha=.12;c.fillRect(0,0,bw*.34,H);c.globalAlpha=1;c.fillStyle=S.acc;c.fillRect(pad,H*.12,8,H*.18);}
+ if(S.layout==='split'){c.fillStyle=S.acc;c.globalAlpha=.18;c.fillRect(bw*.56,0,bw*.44,H);c.globalAlpha=1;}
+ if(S.layout==='diagonal'){c.fillStyle=S.acc;c.globalAlpha=.18;c.beginPath();c.moveTo(bw*.58,0);c.lineTo(bw,0);c.lineTo(bw,H);c.lineTo(bw*.22,H);c.closePath();c.fill();c.globalAlpha=1;}
+ if(S.layout==='frame'){c.strokeStyle=S.acc;c.lineWidth=10;c.strokeRect(28,28,bw-56,H-56);c.strokeStyle=shade(S.acc,25);c.lineWidth=2;c.strokeRect(48,48,bw-96,H-96);}
+ if(S.layout==='minimal'){c.fillStyle=S.acc;c.fillRect(pad,pad,Math.min(180,bw*.18),12);}
+ if(S.layout==='bold'){c.fillStyle=S.acc;c.globalAlpha=.2;c.beginPath();c.moveTo(0,H*.68);c.lineTo(bw,H*.34);c.lineTo(bw,H);c.lineTo(0,H);c.closePath();c.fill();c.globalAlpha=1;}
+ if(S.layout==='center'){c.strokeStyle=S.acc;c.globalAlpha=.25;c.lineWidth=18;c.beginPath();c.arc(bw*.5,H*.36,bw*.3,0,Math.PI*2);c.stroke();c.globalAlpha=1;}
+ if(S.layout==='grid'){c.strokeStyle=S.acc;c.globalAlpha=.18;c.lineWidth=3;for(let xx=pad;xx<bw-pad;xx+=120){c.beginPath();c.moveTo(xx,0);c.lineTo(xx,H);c.stroke();}for(let yy=pad;yy<H-pad;yy+=120){c.beginPath();c.moveTo(0,yy);c.lineTo(bw,yy);c.stroke();}c.globalAlpha=1;}
+
  if(mode==='promo'){const g=c.createLinearGradient(0,0,bw,H);g.addColorStop(0,S.bg);g.addColorStop(1,shade(S.bg,-35));c.fillStyle=g;c.fillRect(0,0,bw,H);c.globalAlpha=.18;c.fillStyle=S.acc;c.beginPath();c.arc(bw*.8,H*.3,bw*.45,0,7);c.fill();c.globalAlpha=1;}
  const ts=+S.tsize,al=S.align,ax=(al==='center'?bw/2:pad)+(+S.textOffsetX||0);c.textAlign=al;c.textBaseline='top';
  c.font=`800 ${ts}px ${S.font}`;const tl=ln(c,S.title,mw),th=tl.length*ts*1.1;
@@ -256,11 +266,36 @@ const NOHVA_TEMPLATE_GROUPS = [
   {name:'Accesorios',tag:'ESENCIALES',mode:'promo',bg:'#0b1b31',acc:'#22d3ee',title:'ACCESORIOS\nESENCIALES',sub:'Todo lo que necesitas para tu día',badge:'IMPRESCINDIBLES',cta:'Ver colección'}
  ]}
 ];
+
+/* Segunda colección: composiciones con jerarquías y estilos visuales distintos. */
+NOHVA_TEMPLATE_GROUPS[0].items.push(
+ {name:'Editorial lateral',tag:'COMPOSICIÓN EDITORIAL',layout:'editorial',mode:'white',bg:'#f4f1ea',acc:'#b45309',title:'MENOS ES\nMÁS',sub:'Detalles que hacen la diferencia',badge:'SELECCIÓN',cta:'Descubre más'},
+ {name:'Tech futurista',tag:'TECNOLOGÍA',layout:'diagonal',mode:'promo',bg:'#071426',acc:'#00e5ff',title:'EL FUTURO\nEN TUS MANOS',sub:'Tecnología para tu ritmo',badge:'TECH',cta:'Consíguelo'},
+ {name:'Premium oscuro',tag:'PREMIUM',layout:'frame',mode:'full',bg:'#111111',acc:'#d6b36a',title:'ELEGANCIA\nEN CADA DETALLE',sub:'Una experiencia superior',badge:'PREMIUM',cta:'Ver colección'},
+ {name:'Minimal limpio',tag:'MINIMAL',layout:'minimal',mode:'white',bg:'#f8fafc',acc:'#0f766e',title:'LO ESENCIAL\nPARA TI',sub:'Simple. Útil. Perfecto.',badge:'',cta:'Conoce más'}
+);
+NOHVA_TEMPLATE_GROUPS[1].items.push(
+ {name:'Oferta explosiva',tag:'ALTO IMPACTO',layout:'bold',mode:'promo',bg:'#7f1d1d',acc:'#facc15',title:'¡PRECIO\nESPECIAL!',sub:'No dejes pasar esta oportunidad',badge:'- OFERTA -',cta:'Comprar ya'},
+ {name:'Oferta elegante',tag:'PROMO PREMIUM',layout:'editorial',mode:'white',bg:'#f5eee6',acc:'#9f1239',title:'UN DETALLE\nPARA TI',sub:'Precios especiales por tiempo limitado',badge:'EDICIÓN',cta:'Aprovecha'}
+);
+NOHVA_TEMPLATE_GROUPS[2].items.push(
+ {name:'Guía en bloques',tag:'INFORMATIVA',layout:'grid',mode:'white',bg:'#eef2ff',acc:'#4f46e5',title:'TODO LO QUE\nDEBES SABER',sub:'Información clara y sencilla',badge:'GUÍA',cta:'Guárdalo'},
+ {name:'Dato destacado',tag:'DATO CLAVE',layout:'center',mode:'promo',bg:'#082f49',acc:'#67e8f9',title:'¿SABÍAS\nQUE…?',sub:'Un dato que te puede interesar',badge:'TIP',cta:'Descubre más'}
+);
+NOHVA_TEMPLATE_GROUPS[3].items.push(
+ {name:'Celebración floral',tag:'TEMPORADA',layout:'center',mode:'white',bg:'#fff1f2',acc:'#be185d',title:'CELEBREMOS\nJUNTOS',sub:'Un momento especial merece algo único',badge:'',cta:'Ver regalos'},
+ {name:'Cyber days',tag:'CAMPAÑA DIGITAL',layout:'diagonal',mode:'promo',bg:'#18104a',acc:'#c4b5fd',title:'CYBER\nDAYS',sub:'Tus favoritos a otro nivel',badge:'ONLINE',cta:'Compra aquí'}
+);
+NOHVA_TEMPLATE_GROUPS[4].items.push(
+ {name:'Unboxing / novedad',tag:'RECIÉN LLEGADO',layout:'split',mode:'full',bg:'#172554',acc:'#f0abfc',title:'ACABA DE\nLLEGAR',sub:'Conoce tu nuevo favorito',badge:'NEW',cta:'Ver detalles'},
+ {name:'Colección natural',tag:'BELLEZA & CUIDADO',layout:'minimal',mode:'white',bg:'#f0fdf4',acc:'#15803d',title:'RITUAL DE\nBIENESTAR',sub:'Cuida de ti, todos los días',badge:'CARE',cta:'Descubre la línea'}
+);
+
 let NOHVA_TEMPLATE_FILTER='all';
 function renderNohvaTemplateLibrary(){
  const root=q('tab-design'); if(!root||q('nohva-template-library'))return;
  const shell=document.createElement('div');shell.id='nohva-template-library';shell.className='mb-5 space-y-4';
- shell.innerHTML='<div class="card space-y-3"><div class="flex flex-wrap items-center justify-between gap-3"><div><h3 class="text-base font-bold text-white"><i class="fa-solid fa-layer-group text-cyan-400 mr-2"></i>Biblioteca de plantillas Nohva</h3><p class="text-xs mt-1" style="color:var(--muted)">Elige una composición para cargarla en el editor y personalizarla.</p></div><span class="text-xs text-slate-400">22 diseños base · 5 categorías</span></div><div id="nohva-template-filters" class="flex flex-wrap gap-2"></div></div><div id="nohva-template-groups" class="space-y-4"></div>';
+ shell.innerHTML='<div class="card space-y-3"><div class="flex flex-wrap items-center justify-between gap-3"><div><h3 class="text-base font-bold text-white"><i class="fa-solid fa-layer-group text-cyan-400 mr-2"></i>Biblioteca de plantillas Nohva</h3><p class="text-xs mt-1" style="color:var(--muted)">Elige una composición para cargarla en el editor y personalizarla.</p></div><span class="text-xs text-slate-400">32 diseños base · 5 categorías</span></div><div id="nohva-template-filters" class="flex flex-wrap gap-2"></div></div><div id="nohva-template-groups" class="space-y-4"></div>';
  root.insertBefore(shell,root.firstElementChild);
  const filters=[{id:'all',name:'Todas'}].concat(NOHVA_TEMPLATE_GROUPS.map(g=>({id:g.id,name:g.name})));
  q('nohva-template-filters').innerHTML=filters.map(f=>'<button class="'+(f.id===NOHVA_TEMPLATE_FILTER?'btn':'btn2')+'" onclick="setNohvaTemplateFilter(\''+f.id+'\')">'+f.name+'</button>').join('');
@@ -270,7 +305,7 @@ function renderNohvaTemplateLibrary(){
 function setNohvaTemplateFilter(id){NOHVA_TEMPLATE_FILTER=id;const root=q('nohva-template-library');if(root)root.remove();renderNohvaTemplateLibrary();}
 function useNohvaTemplate(groupId,index){
  const group=NOHVA_TEMPLATE_GROUPS.find(g=>g.id===groupId),t=group&&group.items[index];if(!t)return;
- const keepPhoto=PH;S.mode=t.mode;S.bg=t.bg;S.acc=t.acc;S.txt=t.mode==='white'?'#172033':'#ffffff';S.titleColor=S.txt;S.subColor=t.mode==='white'?'#475569':'#e2e8f0';S.badgeColor=t.acc;S.badgeTextColor='#07111f';S.badgeSize=105;S.subSize=42;S.textOffsetX=0;S.textOffsetY=0;S.title=t.title;S.sub=t.sub;S.badge=t.badge;S.cta=t.cta;S.info='';S.priceVal=0;S.price=false;S.bs=false;S.align='center';S.pos='top';S.dark=48;S.footOn=true;
+ const keepPhoto=PH;S.layout=t.layout||'classic';S.mode=t.mode;S.bg=t.bg;S.acc=t.acc;S.txt=t.mode==='white'?'#172033':'#ffffff';S.titleColor=S.txt;S.subColor=t.mode==='white'?'#475569':'#e2e8f0';S.badgeColor=t.acc;S.badgeTextColor='#07111f';S.badgeSize=105;S.subSize=42;S.textOffsetX=0;S.textOffsetY=0;S.title=t.title;S.sub=t.sub;S.badge=t.badge;S.cta=t.cta;S.info='';S.priceVal=0;S.price=false;S.bs=false;S.align='center';S.pos='top';S.dark=48;S.footOn=true;
  PH=keepPhoto;syncS();drawMain();
  const editor=q('d-canvas');if(editor)editor.scrollIntoView({behavior:'smooth',block:'center'});
  const log=q('d-log');if(log)log.innerText='Plantilla «'+t.name+'» cargada. '+(PH?'Se conservó la foto seleccionada.':'Selecciona una foto del inventario o sube una desde tu equipo.');
