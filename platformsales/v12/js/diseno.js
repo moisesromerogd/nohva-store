@@ -115,11 +115,13 @@ function genOptions(){const o=q('d-options');o.classList.remove('hidden');o.inne
 
 function loadImg(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>cb(im);im.src=r.result;};r.readAsDataURL(file);}
 
-function loadPhoto(e){if(e.target.files[0])loadImg(e.target.files[0],im=>{PH=im;drawMain();});}
+function setStudioPhoto(im,source){PH=im;const thumb=q('d-photo-thumb'),label=q('d-photo-source');if(thumb){thumb.src=im.src||'';thumb.classList.remove('hidden');}if(label)label.textContent=source||'Foto cargada';drawMain();}
+function clearStudioPhoto(){PH=null;const thumb=q('d-photo-thumb');if(thumb){thumb.removeAttribute('src');thumb.classList.add('hidden');}const label=q('d-photo-source');if(label)label.textContent='Sin foto. Selecciona una del inventario o sube una propia.';drawMain();}
+function loadPhoto(e){const file=e.target.files&&e.target.files[0];if(file)loadImg(file,im=>setStudioPhoto(im,'Foto subida desde tu equipo'));e.target.value='';}
 
 function loadLogo(e){if(e.target.files[0])loadImg(e.target.files[0],im=>{LOGO=im;drawMain();});}
 
-function sendProductToStudio(id){const p=products.find(x=>x.id===id);if(!p)return;switchTab('design');q('design-prod-select').value=id;S.title=p.name;S.priceVal=p.priceUSD;if(!S.info)S.info='Calidad garantizada\nEntrega inmediata';PH=new Image();PH.crossOrigin='anonymous';PH.onload=drawMain;PH.onerror=()=>{PH=null;drawMain();};PH.src=p.img;syncS();drawMain();}
+function sendProductToStudio(id){const p=products.find(x=>x.id===id);if(!p)return;switchTab('design');q('design-prod-select').value=id;S.title=p.name;S.priceVal=p.priceUSD;if(!S.info)S.info='Calidad garantizada\nEntrega inmediata';PH=new Image();PH.crossOrigin='anonymous';PH.onload=()=>setStudioPhoto(PH,'Foto del inventario: '+p.name);PH.onerror=()=>{PH=null;clearStudioPhoto();};PH.src=p.img;syncS();drawMain();}
 
 function autoFillDesignFromInventory(){const v=q('design-prod-select').value;if(v)sendProductToStudio(v);}
 
@@ -268,10 +270,10 @@ function renderNohvaTemplateLibrary(){
 function setNohvaTemplateFilter(id){NOHVA_TEMPLATE_FILTER=id;const root=q('nohva-template-library');if(root)root.remove();renderNohvaTemplateLibrary();}
 function useNohvaTemplate(groupId,index){
  const group=NOHVA_TEMPLATE_GROUPS.find(g=>g.id===groupId),t=group&&group.items[index];if(!t)return;
- S.mode=t.mode;S.bg=t.bg;S.acc=t.acc;S.txt=t.mode==='white'?'#172033':'#ffffff';S.titleColor=S.txt;S.subColor=t.mode==='white'?'#475569':'#e2e8f0';S.badgeColor=t.acc;S.badgeTextColor='#07111f';S.badgeSize=105;S.subSize=42;S.textOffsetX=0;S.textOffsetY=0;S.title=t.title;S.sub=t.sub;S.badge=t.badge;S.cta=t.cta;S.info='';S.priceVal=0;S.price=false;S.bs=false;S.align='center';S.pos='top';S.dark=48;S.footOn=true;
- syncS();drawMain();
+ const keepPhoto=PH;S.mode=t.mode;S.bg=t.bg;S.acc=t.acc;S.txt=t.mode==='white'?'#172033':'#ffffff';S.titleColor=S.txt;S.subColor=t.mode==='white'?'#475569':'#e2e8f0';S.badgeColor=t.acc;S.badgeTextColor='#07111f';S.badgeSize=105;S.subSize=42;S.textOffsetX=0;S.textOffsetY=0;S.title=t.title;S.sub=t.sub;S.badge=t.badge;S.cta=t.cta;S.info='';S.priceVal=0;S.price=false;S.bs=false;S.align='center';S.pos='top';S.dark=48;S.footOn=true;
+ PH=keepPhoto;syncS();drawMain();
  const editor=q('d-canvas');if(editor)editor.scrollIntoView({behavior:'smooth',block:'center'});
- const log=q('d-log');if(log)log.innerText='Plantilla «'+t.name+'» cargada. Ahora agrega la foto y personaliza los textos.';
+ const log=q('d-log');if(log)log.innerText='Plantilla «'+t.name+'» cargada. '+(PH?'Se conservó la foto seleccionada.':'Selecciona una foto del inventario o sube una desde tu equipo.');
 }
 
 
