@@ -13,10 +13,17 @@
  const status=(msg,bad=false)=>{const el=document.getElementById('private-notes-status');if(el){el.textContent=msg;el.style.color=bad?'#fca5a5':'';}};
  const escNote=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  window.insertNoteEmoji=function(targetId,emoji){
-  const field=document.getElementById(targetId);if(!field)return;
-  const start=field.selectionStart??field.value.length,end=field.selectionEnd??start;
-  field.value=field.value.slice(0,start)+emoji+field.value.slice(end);
-  const pos=start+emoji.length;field.focus();field.setSelectionRange(pos,pos);
+  const field=document.getElementById(targetId);
+  if(!field){status('No se encontró el campo de texto de la nota.',true);return;}
+  const wasFocused=document.activeElement===field;
+  const start=wasFocused&&typeof field.selectionStart==='number'?field.selectionStart:field.value.length;
+  const end=wasFocused&&typeof field.selectionEnd==='number'?field.selectionEnd:start;
+  const before=field.value.slice(0,start),after=field.value.slice(end);
+  field.value=before+emoji+after;
+  const pos=start+emoji.length;
+  field.focus();
+  if(typeof field.setSelectionRange==='function')field.setSelectionRange(pos,pos);
+  field.dispatchEvent(new Event('input',{bubbles:true}));
  };
  window.loadPrivateNotes=async function(){
   const grid=document.getElementById('private-notes-grid');if(!grid)return;
