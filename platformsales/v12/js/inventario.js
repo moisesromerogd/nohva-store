@@ -116,6 +116,38 @@ async function nohvaSetPrimaryImageReference(productId,path,userId){
  }
 }
 
+/* Migración controlada de imágenes Base64 existentes.
+   No borra los datos originales; actualiza image_url solo después de subir WebP. */
+window.nohvaMigrateLegacyImagesToWebp=async function(){
+ const db=window.nohvaSupabase;
+ if(!db)throw new Error('No hay conexión con Supabase.');
+ const confirmed=window.confirm('Se convertirán las fotografías Base64 de platform_inventory a WebP y se actualizará image_url solo cuando la subida sea correcta. Los datos Base64 originales no se borrarán de ningún respaldo. ¿Continuar?');
+ if(!confirmed)return {cancelled:true};
+ const {data:rows,error}=await db.from('platform_inventory').select('id,name,image_url').like('image_url','data:image/%').order('id');
+ if(error)throw new Error('No se pudieron consultar las imágenes: '+error.message);
+ const result={total:rows.length,converted:0,skipped:0,failed:[]};
+ for(const row of rows){
+  let uploaded=null;
+  try{
+   const uploadedResult=await nohvaUploadWebp(row.image_url,row.id,'legacy-main');
+   uploaded=uploadedResult;
+   const {data:updated,error:updateError}=await db.from('platform_inventory').update({image_url:uploaded.url}).eq('id',row.id).eq('image_url',row.image_url).select('id');
+   if(updateError)throw new Error('No se pudo actualizar la referencia: '+updateError.message);
+   if(!updated||!updated.length)throw new Error('El producto cambió durante la migración; no se sobrescribió.');
+   result.converted++;
+  }catch(err){
+   result.failed.push({id:row.id,name:row.name,error:err.message||String(err)});
+   if(uploaded){try{await db.storage.from('nohva-product-images').remove([uploaded.path]);}catch(cleanupError){}}
+  }
+ }
+ result.skipped=result.total-result.converted-result.failed.length;
+ console.table(result.failed);
+ console.info('Migración WebP finalizada:',result);
+ window.alert('Migración WebP finalizada. Convertidas: '+result.converted+' de '+result.total+'. Errores: '+result.failed.length+'. Revisa la consola para ver detalles.');
+ return result;
+};
+
+
 
 function categoryPrefix(name){const c=categories.find(x=>x.name===name);return c?c.code:'PROD';}
 function nextId(category){const prefix=categoryPrefix(category);const nums=products.filter(p=>String(p.id).startsWith(prefix+'-')).map(p=>+(String(p.id).match(/(\\d+)$/)||[0,0])[1]);return prefix+'-'+String(Math.max(0,...nums)+1).padStart(3,'0');}
