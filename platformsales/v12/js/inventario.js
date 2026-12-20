@@ -94,6 +94,23 @@ async function nohvaImageToWebp(source,{maxSide=1200,quality=.82}={}){
  if(webp.type!=='image/webp')throw new Error('Este navegador no pudo generar WebP. Actualiza el navegador e inténtalo de nuevo.');
  return webp;
 }
+async function nohvaBackupLegacyImage(db,row,userId){
+ if(!row||typeof row.image_url!=='string'||!row.image_url.startsWith('data:image/'))throw new Error('La imagen original no es Base64 válida.');
+ const {data:existing,error:readError}=await db.from('platform_inventory_image_backups').select('product_id,original_image_data').eq('product_id',String(row.id)).maybeSingle();
+ if(readError)throw new Error('No se pudo verificar el respaldo original: '+readError.message);
+ if(existing){
+  if(existing.original_image_data!==row.image_url)throw new Error('Ya existe un respaldo diferente para este producto. Se detuvo para evitar perder la imagen actual.');
+  return {alreadyBackedUp:true};
+ }
+ const payload={product_id:String(row.id),product_name:row.name||'',original_image_data:row.image_url};
+ if(userId)payload.backed_up_by=userId;
+ const {error:insertError}=await db.from('platform_inventory_image_backups').insert(payload);
+ if(insertError){
+  const {data:check}=await db.from('platform_inventory_image_backups').select('original_image_data').eq('product_id',String(row.id)).maybeSingle();
+  if(!check||check.original_image_data!==row.image_url)throw new Error('No se pudo guardar y verificar el respaldo original: '+insertError.message);
+ }
+ return {alreadyBackedUp:false};
+}
 async function nohvaUploadWebp(source,productId,kind='main'){
  const db=window.nohvaSupabase;if(!db)throw new Error('No hay conexión con Supabase.');
  const blob=await nohvaImageToWebp(source,{maxSide:kind==='gallery'?1200:1000,quality:.82});
@@ -116,19 +133,21 @@ async function nohvaSetPrimaryImageReference(productId,path,userId){
  }
 }
 
-/* Migración controlada de imágenes Base64 existentes.
-   No borra los datos originales; actualiza image_url solo después de subir WebP. */
+/* Migración controlada: respalda cada Base64 en tabla protegida antes de reemplazar image_url. */
 window.nohvaMigrateLegacyImagesToWebp=async function(){
  const db=window.nohvaSupabase;
  if(!db)throw new Error('No hay conexión con Supabase.');
- const confirmed=window.confirm('Se convertirán las fotografías Base64 de platform_inventory a WebP y se actualizará image_url solo cuando la subida sea correcta. Los datos Base64 originales no se borrarán de ningún respaldo. ¿Continuar?');
+ const confirmed=window.confirm('Primero se guardará cada imagen Base64 original en una tabla privada de respaldos. Solo después se subirá la versión WebP y se actualizará image_url. ¿Continuar?');
  if(!confirmed)return {cancelled:true};
  const {data:rows,error}=await db.from('platform_inventory').select('id,name,image_url').like('image_url','data:image/%').order('id');
  if(error)throw new Error('No se pudieron consultar las imágenes: '+error.message);
- const result={total:rows.length,converted:0,skipped:0,failed:[]};
+ const session=window.nohvaGetSession?.();
+ const result={total:rows.length,converted:0,backedUp:0,skipped:0,failed:[]};
  for(const row of rows){
   let uploaded=null;
   try{
+   await nohvaBackupLegacyImage(db,row,session?.user?.id);
+   result.backedUp++;
    const uploadedResult=await nohvaUploadWebp(row.image_url,row.id,'legacy-main');
    uploaded=uploadedResult;
    const {data:updated,error:updateError}=await db.from('platform_inventory').update({image_url:uploaded.url}).eq('id',row.id).eq('image_url',row.image_url).select('id');
@@ -143,7 +162,7 @@ window.nohvaMigrateLegacyImagesToWebp=async function(){
  result.skipped=result.total-result.converted-result.failed.length;
  console.table(result.failed);
  console.info('Migración WebP finalizada:',result);
- window.alert('Migración WebP finalizada. Convertidas: '+result.converted+' de '+result.total+'. Errores: '+result.failed.length+'. Revisa la consola para ver detalles.');
+ window.alert('Migración WebP finalizada. Respaldos verificados: '+result.backedUp+'. Convertidas: '+result.converted+' de '+result.total+'. Errores: '+result.failed.length+'. Revisa la consola para ver detalles.');
  return result;
 };
 
@@ -179,6 +198,7 @@ async function migrateLegacyProductImages(){
    const product=candidates[index];let uploaded=null;
    if(status)status.textContent='Optimizando '+(index+1)+'/'+candidates.length+': '+product.name;
    try{
+    await nohvaBackupLegacyImage(db,{id:product.id,name:product.name,image_url:product.img},session.user.id);
     uploaded=await nohvaUploadWebp(product.img,product.id,'main');
     const {data:rows,error:readError}=await db.from('platform_product_images').select('id').eq('product_id',product.id).eq('is_primary',true).limit(1);
     if(readError)throw readError;
@@ -189,8 +209,9 @@ async function migrateLegacyProductImages(){
      const {error}=await db.from('platform_product_images').insert({product_id:product.id,storage_path:uploaded.path,is_primary:true,sort_order:0,uploaded_by:session.user.id});
      if(error)throw error;
     }
-    const {error:updateError}=await db.from('platform_inventory').update({image_url:uploaded.url}).eq('id',product.id);
+    const {data:updated,error:updateError}=await db.from('platform_inventory').update({image_url:uploaded.url}).eq('id',product.id).eq('image_url',product.img).select('id');
     if(updateError)throw updateError;
+    if(!updated||!updated.length)throw new Error('El producto cambió durante la migración; no se sobrescribió.');
     product.img=uploaded.url;done++;
    }catch(error){
     if(uploaded)await db.storage.from('nohva-product-images').remove([uploaded.path]);
