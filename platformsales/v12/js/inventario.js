@@ -150,9 +150,9 @@ window.nohvaMigrateLegacyImagesToWebp=async function(){
    result.backedUp++;
    const uploadedResult=await nohvaUploadWebp(row.image_url,row.id,'legacy-main');
    uploaded=uploadedResult;
-   const {data:updated,error:updateError}=await db.from('platform_inventory').update({image_url:uploaded.url}).eq('id',row.id).eq('image_url',row.image_url).select('id');
+   const {data:updated,error:updateError}=await db.rpc('platform_replace_legacy_inventory_image',{p_product_id:String(row.id),p_expected_image:row.image_url,p_new_image_url:uploaded.url});
    if(updateError)throw new Error('No se pudo actualizar la referencia: '+updateError.message);
-   if(!updated||!updated.length)throw new Error('El producto cambió durante la migración; no se sobrescribió.');
+   if(updated!==true)throw new Error('El producto cambió durante la migración; no se sobrescribió.');
    result.converted++;
   }catch(err){
    result.failed.push({id:row.id,name:row.name,error:err.message||String(err)});
@@ -209,9 +209,9 @@ async function migrateLegacyProductImages(){
      const {error}=await db.from('platform_product_images').insert({product_id:product.id,storage_path:uploaded.path,is_primary:true,sort_order:0,uploaded_by:session.user.id});
      if(error)throw error;
     }
-    const {data:updated,error:updateError}=await db.from('platform_inventory').update({image_url:uploaded.url}).eq('id',product.id).eq('image_url',product.img).select('id');
+    const {data:updated,error:updateError}=await db.rpc('platform_replace_legacy_inventory_image',{p_product_id:String(product.id),p_expected_image:product.img,p_new_image_url:uploaded.url});
     if(updateError)throw updateError;
-    if(!updated||!updated.length)throw new Error('El producto cambió durante la migración; no se sobrescribió.');
+    if(updated!==true)throw new Error('El producto cambió durante la migración; no se sobrescribió.');
     product.img=uploaded.url;done++;
    }catch(error){
     if(uploaded)await db.storage.from('nohva-product-images').remove([uploaded.path]);
