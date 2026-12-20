@@ -130,6 +130,48 @@ async function deleteCategory(i){const c=categories[i],used=products.some(p=>p.c
 
 
 
+
+/* ---- Migración segura de fotos Base64 existentes a WebP/Storage ---- */
+async function migrateLegacyProductImages(){
+ if(!window.nohvaIsOwner?.())return uiAlert('Solo un propietario puede ejecutar esta migración.','warning');
+ const db=window.nohvaSupabase,session=window.nohvaGetSession?.();
+ if(!db||!session?.user)return uiAlert('No se pudo validar la sesión de Supabase.','error');
+ const candidates=products.filter(p=>typeof p.img==='string'&&p.img.startsWith('data:image/'));
+ if(!candidates.length)return uiAlert('No hay fotografías Base64 pendientes de migrar.','success');
+ if(!(await uiConfirm('Se convertirán '+candidates.length+' fotografías a WebP y se guardarán en Supabase Storage. Las imágenes Base64 originales no se borrarán de forma manual durante este proceso. ¿Continuar?',{title:'Optimizar fotografías existentes',ok:'Iniciar migración'})))return;
+ const status=q('image-migration-status');const trigger=q('image-migration-btn');
+ if(trigger)trigger.disabled=true;
+ let done=0,failed=0;
+ try{
+  for(let index=0;index<candidates.length;index++){
+   const product=candidates[index];let uploaded=null;
+   if(status)status.textContent='Optimizando '+(index+1)+'/'+candidates.length+': '+product.name;
+   try{
+    uploaded=await nohvaUploadWebp(product.img,product.id,'main');
+    const {data:rows,error:readError}=await db.from('platform_product_images').select('id').eq('product_id',product.id).eq('is_primary',true).limit(1);
+    if(readError)throw readError;
+    if(rows&&rows.length){
+     const {error}=await db.from('platform_product_images').update({storage_path:uploaded.path,source_url:null,is_primary:true,sort_order:0,uploaded_by:session.user.id}).eq('id',rows[0].id);
+     if(error)throw error;
+    }else{
+     const {error}=await db.from('platform_product_images').insert({product_id:product.id,storage_path:uploaded.path,is_primary:true,sort_order:0,uploaded_by:session.user.id});
+     if(error)throw error;
+    }
+    const {error:updateError}=await db.from('platform_inventory').update({image_url:uploaded.url}).eq('id',product.id);
+    if(updateError)throw updateError;
+    product.img=uploaded.url;done++;
+   }catch(error){
+    if(uploaded)await db.storage.from('nohva-product-images').remove([uploaded.path]);
+    failed++;console.error('Migración de imagen fallida para '+product.id,error);
+   }
+   if(status)status.textContent='Migración: '+done+' correctas · '+failed+' con error · '+(index+1)+'/'+candidates.length+' procesadas.';
+  }
+  save();renderInventoryTable();
+  if(status)status.textContent='Proceso finalizado: '+done+' fotografías migradas y '+failed+' con error. Las imágenes originales siguen intactas en los datos hasta una limpieza posterior.';
+  uiAlert('Migración finalizada: '+done+' correctas y '+failed+' con error. Revisa las fotografías antes de retirar datos antiguos.','success');
+ }finally{if(trigger)trigger.disabled=false;}
+}
+
 async function syncPrimaryProductImages(){
  const db=window.nohvaSupabase;if(!db)return;
  const {data,error}=await db.from('platform_product_images').select('product_id,storage_path,source_url').eq('is_primary',true);
