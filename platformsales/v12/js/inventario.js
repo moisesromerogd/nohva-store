@@ -307,13 +307,14 @@ async function saveProd(e){
  const o={id,name,category:q('pf-cat').value.trim(),costUSD:+q('pf-cost').value,priceUSD:+q('pf-price').value,stock:parseInt(q('pf-stock').value,10)||0,img:PF_IMG,createdAt:q('pf-date').value||todayS()};
  if(o.stock<0||o.costUSD<0||o.priceUSD<0)return uiAlert('Stock, costo y precio deben ser valores válidos.','warning');
  if(o.priceUSD<o.costUSD&&!(await uiConfirm('El precio de venta es menor que el costo.\n¿Guardar de todas formas?',{title:'Precio menor al costo',ok:'Guardar igual'})))return;
- let uploadedMain=null;
+ let uploadedMain=null,mainSaved=false;
  try{
   if(o.img.startsWith('data:image/')){
    uploadedMain=await nohvaUploadWebp(o.img,id,'main');
    o.img=uploadedMain.url;
   }
   await window.NohvaData.upsertInventoryProduct(o);
+  mainSaved=!!uploadedMain;
   if(uploadedMain){
    const session=window.nohvaGetSession?.();
    await nohvaSetPrimaryImageReference(id,uploadedMain.path,session?.user?.id||null);
@@ -323,7 +324,7 @@ async function saveProd(e){
   products=fresh.products;sales=fresh.sales;
   closeProd();populateProductSelects();refreshAll();renderInventoryTable();
  }catch(error){
-  if(uploadedMain)await window.nohvaSupabase?.storage.from('nohva-product-images').remove([uploadedMain.path]);
+  if(uploadedMain&&!mainSaved)await window.nohvaSupabase?.storage.from('nohva-product-images').remove([uploadedMain.path]);
   uiAlert('No se pudo guardar el producto: '+error.message,'warning');
  }
 }
