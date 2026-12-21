@@ -188,6 +188,33 @@
     }));
   }
 
+  async function updateSale(sale) {
+    requireSession();
+    if (!sale || !sale.saleId || !Array.isArray(sale.items) || !sale.items.length) {
+      throw new Error('No se recibieron los datos completos de la venta.');
+    }
+    const items = sale.items.map(item => ({
+      product_id: item.productId || null,
+      product_name: String(item.productName || '').trim(),
+      quantity: Number(item.quantity),
+      unit_price_usd: Number(item.unitPriceUsd)
+    }));
+    if (items.some(item => !item.product_name || !Number.isInteger(item.quantity) || item.quantity < 1 ||
+      !Number.isFinite(item.unit_price_usd) || item.unit_price_usd < 0)) {
+      throw new Error('Revisa los productos, cantidades y precios.');
+    }
+    return unwrap(client().rpc('platform_update_sale', {
+      p_sale_id: sale.saleId,
+      p_client_name: String(sale.clientName || '').trim(),
+      p_client_phone: String(sale.clientPhone || '').trim() || null,
+      p_channel: String(sale.channel || '').trim() || null,
+      p_due_date: sale.dueDate || null,
+      p_discount_usd: Number(sale.discountUsd) || 0,
+      p_delivery_usd: Number(sale.deliveryUsd) || 0,
+      p_items: items
+    }));
+  }
+
   async function deleteSale(saleId) {
     requireSession();
     return unwrap(client().rpc('platform_delete_sale', { p_sale_id: saleId }));
@@ -248,6 +275,7 @@
     upsertInventoryProduct,
     restockInventory,
     deleteSale,
+    updateSale,
     listSales,
     createSale,
     addPayment,
