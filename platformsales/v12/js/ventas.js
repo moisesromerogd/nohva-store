@@ -558,7 +558,7 @@ function openEditSale(id) {
   const s = sales.find(x => x.id === id); if (!s) return;
   normalizeSale(s);
   EDIT_SALE_ID = id;
-  editLines = s.items.map(i => ({ product: i.product, qty: i.qty, price: i.price, oldQty: i.qty }));
+  editLines = s.items.map(i => ({ product: i.product, productId: i.productId || null, qty: i.qty, price: i.price, oldQty: i.qty }));
   q('edit-info').innerHTML = `<span class="font-mono text-indigo-400">${esc(s.id)}</span> · ${esc(s.date)} · Ya cobrado: <b class="text-white">$${s.paid.toFixed(2)}</b>`;
   q('edit-client').value = s.client;
   q('edit-phone').value = s.phone || '';
@@ -592,7 +592,9 @@ function editSet(i, k, v) {
 
 function editRecalc() {
   const s = sales.find(x => x.id === EDIT_SALE_ID); if (!s) return;
-  const total = round2(editLines.reduce((a, l) => a + l.qty * l.price, 0) + Math.max(0,parseFloat(q('edit-delivery')?.value)||0)), bal = round2(total - s.paid);
+  const subtotal = round2(editLines.reduce((a, l) => a + l.qty * l.price, 0));
+  const total = round2(subtotal - (Number(s.discountUSD) || 0) + Math.max(0,parseFloat(q('edit-delivery')?.value)||0));
+  const bal = round2(total - s.paid);
   editLines.forEach((l, i) => { const e = q('ed-sub-' + i); if (e) e.innerText = '$' + (l.qty * l.price).toFixed(2); });
   q('edit-total').innerText = '$' + total.toFixed(2);
   const line = q('edit-bal');
@@ -604,7 +606,50 @@ function editRecalc() {
 
 async function submitEditSale(e) {
   e.preventDefault();
-  uiAlert('La edición de ventas está temporalmente deshabilitada mientras terminamos su operación transaccional en Supabase. No se guardaron cambios.', 'warning');
+  const sale = sales.find(x => x.id === EDIT_SALE_ID);
+  if (!sale || !sale.dbId) return uiAlert('No se encontró el registro de venta en Supabase. Actualiza la página e inténtalo nuevamente.', 'warning');
+  const clientName = q('edit-client').value.trim();
+  const deliveryUsd = Number(q('edit-delivery').value || 0);
+  const dueDate = q('edit-due').value || null;
+  if (!clientName) return uiAlert('Escribe el nombre del cliente.', 'warning');
+  if (!Number.isFinite(deliveryUsd) || deliveryUsd < 0) return uiAlert('El delivery debe ser un monto válido.', 'warning');
+  if (!editLines.length || editLines.some(line => !Number.isInteger(Number(line.qty)) || Number(line.qty) < 1 || !Number.isFinite(Number(line.price)) || Number(line.price) < 0)) {
+    return uiAlert('Revisa las cantidades y precios de los productos.', 'warning');
+  }
+  const subtotal = round2(editLines.reduce((sum, line) => sum + Number(line.qty) * Number(line.price), 0));
+  const total = round2(subtotal - (Number(sale.discountUSD) || 0) + deliveryUsd);
+  if (total < sale.paid - 0.004) return uiAlert('El total no puede ser menor a lo que ya se ha cobrado.', 'warning');
+  const saveButton = e.submitter || q('modal-edit-sale').querySelector('button[type="submit"]');
+  if (saveButton) { saveButton.disabled = true; saveButton.textContent = 'Guardando…'; }
+  try {
+    await window.NohvaData.updateSale({
+      saleId: sale.dbId,
+      clientName,
+      clientPhone: q('edit-phone').value.trim(),
+      channel: q('edit-channel').value,
+      dueDate: total - sale.paid > 0.004 ? dueDate : null,
+      discountUsd: Number(sale.discountUSD) || 0,
+      deliveryUsd,
+      items: editLines.map(line => ({
+        productId: line.productId,
+        productName: line.product,
+        quantity: Number(line.qty),
+        unitPriceUsd: Number(line.price)
+      }))
+    });
+    const fresh = await window.NohvaData.loadPlatformData();
+    products = fresh.products;
+    sales = fresh.sales;
+    closeEditSale();
+    renderInventoryTable();
+    refreshAll();
+    renderSalesTable();
+    uiAlert('La venta y el inventario se actualizaron correctamente.', 'success');
+  } catch (error) {
+    uiAlert('No se pudo guardar la edición: ' + (error.message || 'Error desconocido'), 'warning');
+  } finally {
+    if (saveButton) { saveButton.disabled = false; saveButton.textContent = 'Guardar cambios'; }
+  }
 }
 
 async function delSale(id) {
