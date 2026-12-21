@@ -565,7 +565,6 @@ function openEditSale(id) {
   q('edit-delivery').value = (+s.deliveryUSD||0).toFixed(2);
   q('edit-registered-by').textContent = 'Registrada por: ' + (s.registeredBy || 'No disponible (venta anterior)');
   fillSelect('edit-channel', CHANNELS, s.channel || 'Instagram');
-  fillSelect('edit-method', PAY_METHODS, s.method);
   q('edit-due').value = s.dueDate || '';
   renderEditLines();
   q('modal-edit-sale').classList.remove('hidden'); q('modal-edit-sale').classList.add('flex');
