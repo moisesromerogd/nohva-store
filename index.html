@@ -170,6 +170,13 @@
 
   <!-- LISTA DE PRODUCTOS -->
   <main class="max-w-md mx-auto px-4 mt-4">
+    <div class="flex items-center justify-between mb-3">
+      <span class="text-[11px] font-semibold text-gray-500 dark:text-gray-400">Visualización de productos</span>
+      <div class="flex items-center gap-1 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-1">
+        <button id="listViewBtn" type="button" onclick="setProductView(&quot;list&quot;)" aria-label="Ver en fila" class="px-3 py-1.5 rounded-md text-xs"><i class="fa-solid fa-list"></i></button>
+        <button id="gridViewBtn" type="button" onclick="setProductView(&quot;grid&quot;)" aria-label="Ver en mosaico" class="px-3 py-1.5 rounded-md text-xs"><i class="fa-solid fa-grip"></i></button>
+      </div>
+    </div>
     <div id="productList" class="space-y-3">
       <!-- Productos renderizados desde Supabase -->
     </div>
@@ -223,7 +230,7 @@
     let categoriesCache = {};
     let bannerConfigCache = null;
     let quantities = {};
-    let bannerLinkedProductId = '';
+    let bannerLinkedProductId = '';\n    let productViewMode = localStorage.getItem('nohva_product_view') || 'list';\n    let activeProductGallery = [];\n    let activeGalleryIndex = 0;\n    let galleryTouchStartX = null;
 
     const defaultCategoriesByLine = {
       tech: [
@@ -456,10 +463,10 @@
       return { unitPriceUSD, unitPriceBS, totalPriceUSD, totalPriceBS, hasMayorDiscount };
     }
 
-    function renderProducts() {
+    function setProductView(mode) {\n      productViewMode = mode === 'grid' ? 'grid' : 'list';\n      localStorage.setItem('nohva_product_view', productViewMode);\n      renderProducts();\n    }\n\n    function updateProductViewButtons() {\n      const list = document.getElementById('listViewBtn');\n      const grid = document.getElementById('gridViewBtn');\n      if (!list || !grid) return;\n      list.className = 'px-3 py-1.5 rounded-md text-xs transition ' + (productViewMode === 'list' ? 'bg-indigo-600 text-white shadow' : 'text-gray-500 dark:text-gray-300');\n      grid.className = 'px-3 py-1.5 rounded-md text-xs transition ' + (productViewMode === 'grid' ? 'bg-indigo-600 text-white shadow' : 'text-gray-500 dark:text-gray-300');\n    }\n\n    function renderProducts() {
       const bcv = parseFloat(document.getElementById('bcvRate').value) || 36.5;
       const search = document.getElementById('searchInput').value.toLowerCase();
-      const listContainer = document.getElementById('productList');
+      const listContainer = document.getElementById('productList');\n      listContainer.className = productViewMode === 'grid' ? 'grid grid-cols-2 gap-3' : 'space-y-3';\n      updateProductViewButtons();
 
       const filtered = productsCache.filter(p => {
         const isActive = p.active !== false;
@@ -494,9 +501,9 @@
         }
 
         return `
-          <div onclick="openModal(${p.id})" class="bg-white dark:bg-gray-800 rounded-xl p-3 border border-gray-100 dark:border-gray-700/80 shadow-sm flex gap-3 items-center hover:border-indigo-200 dark:hover:border-indigo-500 transition cursor-pointer relative overflow-hidden">
+          <div onclick="openModal(${p.id})" class="bg-white dark:bg-gray-800 rounded-xl p-3 border border-gray-100 dark:border-gray-700/80 shadow-sm ${productViewMode === "grid" ? "flex flex-col items-stretch" : "flex gap-3 items-center"} hover:border-indigo-200 dark:hover:border-indigo-500 transition cursor-pointer relative overflow-hidden">
             
-            <div class="relative w-24 h-24 flex-shrink-0 bg-gray-50 dark:bg-gray-700 rounded-lg overflow-hidden border dark:border-gray-600">
+            <div class="relative ${productViewMode === "grid" ? "w-full h-36 mb-2" : "w-24 h-24 flex-shrink-0"} bg-gray-50 dark:bg-gray-700 rounded-lg overflow-hidden border dark:border-gray-600">
               <img src="${galleryImage}" alt="${p.name}" class="w-full h-full object-cover">
               ${p.discount ? `<span class="absolute top-1 left-1 bg-red-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">OFERTA</span>` : ''}
             </div>
