@@ -88,27 +88,14 @@
     <div id="mainMenuView" class="space-y-3">
       <p class="text-xs text-gray-400 font-medium uppercase tracking-wider mb-2">Selecciona una opción para gestionar:</p>
 
-      <button type="button" onclick="showSection('registerSaleSection')" class="w-full bg-gradient-to-r from-emerald-900/40 to-gray-800 hover:border-emerald-500 border border-emerald-600/50 rounded-2xl p-4 text-left transition shadow-sm flex items-center justify-between group cursor-pointer">
-        <div class="flex items-center gap-3.5 pointer-events-none">
-          <div class="w-11 h-11 rounded-xl bg-emerald-600/20 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-lg font-bold">
-            <i class="fa-solid fa-cash-register"></i>
-          </div>
-          <div>
-            <h3 class="font-bold text-sm text-white">Registrar Venta / Historial</h3>
-            <p class="text-xs text-gray-400 mt-0.5">Escanea, cobra y revisa el registro de ventas</p>
-          </div>
-        </div>
-        <i class="fa-solid fa-chevron-right text-gray-500 text-xs pointer-events-none"></i>
-      </button>
-
       <button type="button" onclick="openAddProductModal()" class="w-full bg-gray-800 hover:bg-gray-750 border border-gray-700 hover:border-indigo-500 rounded-2xl p-4 text-left transition shadow-sm flex items-center justify-between group cursor-pointer">
         <div class="flex items-center gap-3.5 pointer-events-none">
           <div class="w-11 h-11 rounded-xl bg-indigo-600/20 border border-indigo-500/30 text-indigo-400 flex items-center justify-center text-lg font-bold">
             <i class="fa-solid fa-cart-plus"></i>
           </div>
           <div>
-            <h3 class="font-bold text-sm text-white">Añadir Artículo / Producto</h3>
-            <p class="text-xs text-gray-400 mt-0.5">Hasta 10 fotos, precios, delivery y descripciones</p>
+            <h3 class="font-bold text-sm text-white">Crear Publicación</h3>
+            <p class="text-xs text-gray-400 mt-0.5">Selecciona un producto del inventario y prepara su ficha para el catálogo</p>
           </div>
         </div>
         <i class="fa-solid fa-chevron-right text-gray-500 text-xs pointer-events-none"></i>
@@ -120,8 +107,8 @@
             <i class="fa-solid fa-list-check"></i>
           </div>
           <div>
-            <h3 class="font-bold text-sm text-white">Administrar Artículos Creados</h3>
-            <p class="text-xs text-gray-400 mt-0.5">Editar, cambiar precios y habilitar/deshabilitar</p>
+            <h3 class="font-bold text-sm text-white">Administrar Publicaciones</h3>
+            <p class="text-xs text-gray-400 mt-0.5">Editar, cambiar precios, publicar o retirar del catálogo</p>
           </div>
         </div>
         <i class="fa-solid fa-chevron-right text-gray-500 text-xs pointer-events-none"></i>
@@ -318,14 +305,22 @@
       <div class="bg-gray-800 rounded-2xl p-4 border border-gray-700 shadow-sm space-y-4">
         <h2 id="formTitleHeader" class="text-sm font-bold text-indigo-400 border-b border-gray-700 pb-2 flex items-center gap-2">
           <i class="fa-solid fa-box-archive"></i>
-          <span>Añadir Producto Nuevo</span>
+          <span>Crear Publicación</span>
         </h2>
 
         <form id="productForm" onsubmit="handleProductSubmit(event)" class="space-y-4 text-xs">
           <input type="hidden" id="editProductId" value="">
 
+          <div class="space-y-2 p-3 rounded-xl bg-indigo-950/30 border border-indigo-500/30">
+            <label for="publicationInventorySelect" class="block font-semibold text-indigo-300">1. Selecciona un producto del inventario de Nohva Platform:</label>
+            <select id="publicationInventorySelect" onchange="loadPlatformProductForPublication(this.value)" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2.5 text-white">
+              <option value="">-- Seleccionar producto del inventario --</option>
+            </select>
+            <p id="publicationInventoryHint" class="text-[10px] text-gray-400">Los datos disponibles se cargarán automáticamente. Podrás completar o corregir los campos de la publicación sin modificar el inventario.</p>
+          </div>
+
           <div class="space-y-2">
-            <label class="block font-medium text-gray-300">Imágenes del Producto (Máximo 10):</label>
+            <label class="block font-medium text-gray-300">2. Fotos para la publicación (máximo 10):</label>
             <p class="text-[10px] text-emerald-400 font-bold bg-emerald-950/60 border border-emerald-800 px-2.5 py-1 rounded-lg inline-block">
               ⚡ Máximo 5 MB por imagen • JPG / PNG / WEBP recomendado
             </p>
@@ -373,6 +368,7 @@
               <div>
                 <label class="block font-medium text-gray-300 mb-1">¿Está en Oferta?</label>
                 <select id="prodDiscount" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white">
+                  <option value="">-- Seleccionar --</option>
                   <option value="false">No</option>
                   <option value="true">Sí (Etiqueta OFERTA)</option>
                 </select>
@@ -382,6 +378,7 @@
             <div>
               <label class="block font-medium text-gray-300 mb-1">Condición de Entrega:</label>
               <select id="prodDeliveryType" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-indigo-500">
+                <option value="">-- Seleccionar condición --</option>
                 <option value="delivery_gratis">🚚 Incluye Delivery Gratis</option>
                 <option value="sitio_centrico">📍 Entrega en sitio céntrico</option>
                 <option value="sin_delivery">📦 Sin delivery / Retiro en tienda</option>
@@ -406,7 +403,7 @@
 
           <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl transition shadow-md flex items-center justify-center gap-2 cursor-pointer">
             <i class="fa-solid fa-floppy-disk"></i>
-            <span>Guardar Producto en Supabase</span>
+            <span>Guardar Publicación en el Catálogo</span>
           </button>
         </form>
       </div>
@@ -423,7 +420,7 @@
         <h2 class="text-sm font-bold text-amber-400 border-b border-gray-700 pb-2 flex items-center justify-between">
           <span class="flex items-center gap-2">
             <i class="fa-solid fa-list-check"></i>
-            <span>Administrar Artículos</span>
+            <span>Administrar Publicaciones</span>
           </span>
           <span id="totalItemsCount" class="text-[10px] bg-gray-700 px-2 py-0.5 rounded-full text-gray-300">0 ítems</span>
         </h2>
@@ -787,6 +784,26 @@
 
   </main>
 
+  <div id="adminToast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] hidden w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-indigo-400/30 bg-gray-900/95 text-white shadow-2xl backdrop-blur p-4">
+    <div class="flex items-start gap-3"><div id="adminToastIcon" class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-check"></i></div><div class="min-w-0 flex-1"><p id="adminToastTitle" class="font-bold text-sm">Listo</p><p id="adminToastMessage" class="text-xs text-gray-300 mt-1 whitespace-pre-line"></p></div><button type="button" onclick="hideAdminToast()" class="text-gray-400 hover:text-white">✕</button></div>
+  </div>
+    let adminToastTimer = null;
+    function showAdminNotice(message, type = 'success') {
+      const textMessage = String(message);
+      if (type === 'success' && /(error|no se pudo|incorrect|insuficiente|superan el máximo|no se encontró|rechazó)/i.test(textMessage)) type = 'error';
+      else if (type === 'success' && /(atención|máximo|solo puedes|no puede|selecciona)/i.test(textMessage)) type = 'warning';
+      const toast = document.getElementById('adminToast');
+      if (!toast) { console.log(message); return; }
+      const icon = document.getElementById('adminToastIcon');
+      document.getElementById('adminToastTitle').textContent = type === 'error' ? 'No se pudo completar' : type === 'warning' ? 'Atención' : '¡Listo!';
+      document.getElementById('adminToastMessage').textContent = String(message);
+      icon.innerHTML = type === 'error' ? '<i class="fa-solid fa-circle-exclamation"></i>' : type === 'warning' ? '<i class="fa-solid fa-triangle-exclamation"></i>' : '<i class="fa-solid fa-check"></i>';
+      icon.className = 'w-9 h-9 rounded-xl flex items-center justify-center ' + (type === 'error' ? 'bg-red-500/15 text-red-400' : type === 'warning' ? 'bg-amber-500/15 text-amber-400' : 'bg-emerald-500/15 text-emerald-400');
+      toast.classList.remove('hidden');
+      clearTimeout(adminToastTimer);
+      adminToastTimer = setTimeout(hideAdminToast, 4200);
+    }
+    function hideAdminToast() { const toast = document.getElementById('adminToast'); if (toast) toast.classList.add('hidden'); }
   <script>
     // Configuración oficial de Supabase con cabecera global para Netlify
     const SUPABASE_URL = 'https://hnqjmbgztgkfzienptiy.supabase.co';
@@ -799,6 +816,8 @@
     });
 
     let uploadedImages = [];
+    let platformInventoryCache = [];
+    let selectedPlatformInventoryId = null;
     let currentAdminLine = 'tech';
     let currentAdminCategory = 'all';
     let currentInvLine = 'tech';
@@ -847,6 +866,19 @@
       try {
         const { data: pData } = await supabaseClient.from('products').select('*');
         if (pData) productsCache = pData;
+
+        const { data: platformData, error: platformError } = await supabaseClient
+          .from('platform_inventory')
+          .select('id,name,category,sale_price_usd,image_url,gallery,active,stock')
+          .eq('active', true)
+          .order('name');
+        if (platformError) {
+          console.error('No se pudo cargar platform_inventory:', platformError);
+          platformInventoryCache = [];
+        } else {
+          platformInventoryCache = platformData || [];
+          populatePublicationInventorySelect();
+        }
 
         const { data: iData } = await supabaseClient.from('inventory').select('*');
         if (iData) inventoryCache = iData;
@@ -928,7 +960,7 @@
           password: pass
         });
         if (error || !data || !data.user) {
-          alert('Usuario o contraseña incorrectos.');
+          showAdminNotice('Usuario o contraseña incorrectos.');
           return;
         }
         localStorage.setItem('nohva_current_user', displayNameFromUser(data.user));
@@ -941,7 +973,7 @@
         populateBannerProductSelect();
       } catch (err) {
         console.error('Error de login:', err);
-        alert('No se pudo conectar con el servidor. Revisa tu conexión e intenta de nuevo.');
+        showAdminNotice('No se pudo conectar con el servidor. Revisa tu conexión e intenta de nuevo.');
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -1110,7 +1142,7 @@
     async function saveCategoryInLine(index) {
       const newName = document.getElementById(`editNameInput_${index}`).value.trim();
       const newIcon = document.getElementById(`editEmojiInput_${index}`).value.trim() || '📦';
-      if (!newName) return alert('El nombre no puede estar vacío.');
+      if (!newName) return showAdminNotice('El nombre no puede estar vacío.');
 
       let allCats = getStoredCategories();
       allCats[currentManageCatLine][index].name = newName;
@@ -1126,7 +1158,7 @@
     async function addCategory() {
       const name = document.getElementById('newCatName').value.trim();
       const icon = document.getElementById('newCatEmoji').value.trim() || '📦';
-      if (!name) return alert('Escribe el nombre de la categoría.');
+      if (!name) return showAdminNotice('Escribe el nombre de la categoría.');
 
       let allCats = getStoredCategories();
       const newId = name.toLowerCase().replace(/\s+/g, '_');
@@ -1137,7 +1169,7 @@
       renderManageCategoryList();
       updateSubcatDropdown();
       updateInvSubcatDropdown();
-      alert('¡Categoría añadida a Supabase!');
+      showAdminNotice('¡Categoría añadida a Supabase!');
     }
 
     async function deleteCategoryItem(line, index) {
@@ -1171,12 +1203,70 @@
       previousView = 'main';
       document.getElementById('backButtonText').innerText = 'Volver al Menú Principal';
       document.getElementById('editProductId').value = '';
-      document.getElementById('formTitleHeader').innerHTML = `<i class="fa-solid fa-box-archive"></i><span>Añadir Producto Nuevo</span>`;
+      document.getElementById('formTitleHeader').innerHTML = `<i class="fa-solid fa-box-archive"></i><span>Crear Publicación</span>`;
       document.getElementById('productForm').reset();
+      selectedPlatformInventoryId = null;
+      const inventorySelect = document.getElementById('publicationInventorySelect');
+      if (inventorySelect) inventorySelect.value = '';
+      const inventoryHint = document.getElementById('publicationInventoryHint');
+      if (inventoryHint) inventoryHint.textContent = 'Los datos disponibles se cargarán automáticamente. Podrás completar o corregir los campos de la publicación sin modificar el inventario.';
       uploadedImages = [];
       renderPreviewCarousel();
       updateSubcatDropdown();
       showSection('addProductSection');
+    }
+
+    function populatePublicationInventorySelect() {
+      const select = document.getElementById('publicationInventorySelect');
+      if (!select) return;
+      const current = select.value;
+      select.innerHTML = '<option value="">-- Seleccionar producto del inventario --</option>' +
+        platformInventoryCache.map(item => {
+          const price = Number(item.sale_price_usd);
+          return `<option value="${item.id}">${item.name || 'Producto sin nombre'} — ${Number.isFinite(price) ? price.toFixed(2) : '—'} · Stock: ${item.stock ?? '—'}</option>`;
+        }).join('');
+      if (current && platformInventoryCache.some(item => String(item.id) === String(current))) select.value = current;
+    }
+
+    function inferPublicationCategory(item) {
+      const text = (String(item.category || '') + ' ' + String(item.name || '')).toLowerCase();
+      if (/beauty|belleza|skincare|cuidado/.test(text)) return { line: 'skincare', category: /kit/.test(text) ? 'kits' : 'unidades' };
+      if (/aud[ií]fono|airpod|micr[oó]fono|intercomunicador|kz castor/.test(text)) return { line: 'tech', category: 'audifonos' };
+      if (/smartwatch|reloj/.test(text)) return { line: 'tech', category: 'relojes' };
+      if (/gaming|mouse|teclado|gatillo/.test(text)) return { line: 'tech', category: 'gaming' };
+      if (/carro|auto|veh[ií]culo|soporte/.test(text)) return { line: 'tech', category: 'auto' };
+      if (/cargador|powerbank|adaptador/.test(text)) return { line: 'tech', category: 'cargadores' };
+      return { line: 'tech', category: 'accesorios' };
+    }
+
+    function loadPlatformProductForPublication(id) {
+      selectedPlatformInventoryId = id || null;
+      const item = platformInventoryCache.find(row => String(row.id) === String(id));
+      if (!item) {
+        document.getElementById('publicationInventoryHint').textContent = 'Selecciona un producto para cargar sus datos.';
+        return;
+      }
+      const inferred = inferPublicationCategory(item);
+      document.getElementById('prodName').value = item.name || '';
+      document.getElementById('prodLine').value = inferred.line;
+      updateSubcatDropdown();
+      const categorySelect = document.getElementById('prodCategory');
+      if ([...categorySelect.options].some(option => option.value === inferred.category)) categorySelect.value = inferred.category;
+      document.getElementById('prodPrice').value = item.sale_price_usd ?? '';
+      document.getElementById('prodDiscount').value = '';
+      document.getElementById('prodDeliveryType').value = '';
+
+      let gallery = [];
+      if (Array.isArray(item.gallery)) gallery = item.gallery.filter(Boolean);
+      else if (typeof item.gallery === 'string' && item.gallery.trim()) {
+        try { const parsed = JSON.parse(item.gallery); gallery = Array.isArray(parsed) ? parsed.filter(Boolean) : []; }
+        catch (_) { gallery = item.gallery.split(',').map(x => x.trim()).filter(Boolean); }
+      }
+      if (item.image_url && !gallery.includes(item.image_url)) gallery.unshift(item.image_url);
+      uploadedImages = gallery.slice(0, 10);
+      renderPreviewCarousel();
+      document.getElementById('publicationInventoryHint').textContent =
+        `Producto vinculado: ${item.name}. ${uploadedImages.length} foto(s) encontradas. Elige la principal y añade otras si lo deseas.`;
     }
 
     function populateBannerProductSelect() {
@@ -1334,10 +1424,10 @@
       const { error } = await supabaseClient.from('banner_config').upsert({ id: 1, config: bannerConfig });
       if (!error) {
         bannerConfigCache = bannerConfig;
-        alert('¡Banner guardado y sincronizado en Supabase!');
+        showAdminNotice('¡Banner guardado y sincronizado en Supabase!');
         showMainMenu();
       } else {
-        alert('Error al guardar banner: ' + error.message);
+        showAdminNotice('Error al guardar banner: ' + error.message);
       }
     }
 
@@ -1397,7 +1487,7 @@
         document.getElementById('saleInventorySelect').value = item.id;
         loadInventoryItemForSale(item.id);
       } else {
-        alert('No se encontró ningún producto con ese código o nombre.');
+        showAdminNotice('No se encontró ningún producto con ese código o nombre.');
       }
     }
 
@@ -1436,7 +1526,7 @@
       if(selectedId) {
         const item = inventoryCache.find(i => i.id == selectedId);
         if(item) {
-          if(item.disponible < qty) return alert(`Stock insuficiente. Solo quedan ${item.disponible} unidades.`);
+          if(item.disponible < qty) return showAdminNotice(`Stock insuficiente. Solo quedan ${item.disponible} unidades.`);
           item.disponible -= qty;
           await supabaseClient.from('inventory').update({ disponible: item.disponible }).eq('id', item.id);
         }
@@ -1461,10 +1551,10 @@
       const { error } = await supabaseClient.from('sales_history').insert([saleRecord]);
       if (!error) {
         salesCache.unshift(saleRecord);
-        alert(`¡Venta registrada y sincronizada con éxito!`);
+        showAdminNotice(`¡Venta registrada y sincronizada con éxito!`);
         switchSaleTab('history');
       } else {
-        alert("Error al registrar venta: " + error.message);
+        showAdminNotice("Error al registrar venta: " + error.message);
       }
     }
 
@@ -1602,9 +1692,9 @@
         await loadAllDataFromSupabase();
         closeInventoryForm();
         renderInventoryList();
-        alert('¡Inventario guardado en Supabase!');
+        showAdminNotice('¡Inventario guardado en Supabase!');
       } else {
-        alert("Error al guardar inventario: " + error.message);
+        showAdminNotice("Error al guardar inventario: " + error.message);
       }
     }
 
@@ -1687,7 +1777,7 @@
           await loadAllDataFromSupabase();
           renderInventoryList();
         } else {
-          alert("Error: " + error.message);
+          showAdminNotice("Error: " + error.message);
         }
       }
     }
@@ -1726,7 +1816,7 @@
     }
 
     function triggerFileInput() {
-      if (uploadedImages.length >= 10) return alert('Máximo 10 imágenes.');
+      if (uploadedImages.length >= 10) return showAdminNotice('Máximo 10 imágenes.');
       document.getElementById('fileInput').click();
     }
 
@@ -1739,21 +1829,21 @@
 
       const oversizedFiles = files.filter(file => file.size > MAX_IMAGE_SIZE);
       if (oversizedFiles.length) {
-        alert('Estas imágenes superan el máximo permitido de 5 MB:\n' +
+        showAdminNotice('Estas imágenes superan el máximo permitido de 5 MB:\n' +
           oversizedFiles.map(file => `${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB)`).join('\n'));
       }
 
       const validFiles = files.filter(file => file.type.startsWith('image/') && file.size <= MAX_IMAGE_SIZE);
       if (validFiles.length < files.length - oversizedFiles.length) {
-        alert('Solo se permiten archivos de imagen válidos.');
+        showAdminNotice('Solo se permiten archivos de imagen válidos.');
       }
       if (uploadedImages.length >= 10) {
-        alert('Solo puedes adjuntar un máximo de 10 imágenes por producto.');
+        showAdminNotice('Solo puedes adjuntar un máximo de 10 imágenes por producto.');
         event.target.value = '';
         return;
       }
       if (validFiles.length > remainingSlots) {
-        alert(`Puedes añadir ${remainingSlots} imagen(es) más. Solo se procesarán las primeras ${remainingSlots}.`);
+        showAdminNotice(`Puedes añadir ${remainingSlots} imagen(es) más. Solo se procesarán las primeras ${remainingSlots}.`);
       }
       const filesToProcess = validFiles.slice(0, remainingSlots);
 
@@ -1795,6 +1885,13 @@
       event.target.value = '';
     }
 
+    function setPrimaryImage(index) {
+      if (index < 0 || index >= uploadedImages.length) return;
+      const [selected] = uploadedImages.splice(index, 1);
+      uploadedImages.unshift(selected);
+      renderPreviewCarousel();
+    }
+
     function removeImage(index) {
       uploadedImages.splice(index, 1);
       renderPreviewCarousel();
@@ -1811,9 +1908,9 @@
       emptyState.classList.add('hidden');
       carousel.classList.remove('hidden');
       let html = uploadedImages.map((imgSrc, idx) => `
-        <div class="relative w-24 h-24 flex-shrink-0 bg-gray-800 rounded-xl overflow-hidden border border-gray-600 shadow-sm">
-          <img src="${imgSrc}" class="w-full h-full object-cover">
-          ${idx === 0 ? `<span class="absolute top-1 left-1 bg-indigo-600 text-white text-[8px] font-extrabold px-1.5 py-0.5 rounded">Principal</span>` : ''}
+        <div class="relative w-24 h-24 flex-shrink-0 bg-gray-800 rounded-xl overflow-hidden border-2 ${idx === 0 ? 'border-indigo-400' : 'border-gray-600'} shadow-sm">
+          <img src="${imgSrc}" onclick="setPrimaryImage(${idx})" title="Toca para usar como foto principal" class="w-full h-full object-cover cursor-pointer">
+          ${idx === 0 ? `<span class="absolute top-1 left-1 bg-indigo-600 text-white text-[8px] font-extrabold px-1.5 py-0.5 rounded">Principal</span>` : `<button type="button" onclick="setPrimaryImage(${idx})" class="absolute bottom-1 left-1 bg-gray-900/90 text-white text-[8px] px-1.5 py-1 rounded">Hacer principal</button>`}
           <button type="button" onclick="removeImage(${idx})" class="absolute top-1 right-1 bg-red-600 text-white w-5 h-5 rounded-full text-[10px] font-bold">✕</button>
         </div>
       `).join('');
@@ -1830,7 +1927,8 @@
 
    async function handleProductSubmit(e) {
   e.preventDefault();
-  if (uploadedImages.length === 0) return alert('Adjunta al menos 1 imagen.');
+  if (!selectedPlatformInventoryId) return showAdminNotice('Primero selecciona un producto del inventario de Nohva Platform.');
+  if (uploadedImages.length === 0) return showAdminNotice('El producto seleccionado no tiene fotos. Añade al menos una imagen para la publicación.');
 
   const id = document.getElementById('editProductId').value;
   const currentUser = localStorage.getItem('nohva_current_user') || 'Admin';
@@ -1838,6 +1936,7 @@
 
   const productData = {
     id: id ? parseInt(id) : Date.now(),
+    platform_inventory_id: selectedPlatformInventoryId ? String(selectedPlatformInventoryId) : null,
     line: document.getElementById('prodLine').value,
     category: document.getElementById('prodCategory').value,
     name: document.getElementById('prodName').value,
@@ -1865,21 +1964,21 @@
       if (/failed to fetch|networkerror|load failed/i.test(error.message || '')) {
         throw error;
       }
-      alert('Supabase rechazó el producto: ' + (error.message || JSON.stringify(error)) +
+      showAdminNotice('Supabase rechazó el producto: ' + (error.message || JSON.stringify(error)) +
             (error.details ? '\nDetalles: ' + error.details : '') +
             (error.hint ? '\nPista: ' + error.hint : ''));
       return;
     }
     
     await loadAllDataFromSupabase();
-    alert('¡Producto guardado en Supabase con éxito!');
+    showAdminNotice('¡Producto guardado en Supabase con éxito!');
     showMainMenu();
 
   } catch (err) {
     console.error('Error crítico de red:', err);
     
     // Plan de respaldo local si la red de ABA/Inter/Movistar bloquea Supabase
-    alert('⚠️ Error de red detectado (Posible bloqueo del proveedor de internet).\n\nVamos a guardar una copia de respaldo en este navegador para que no pierdas tu trabajo.');
+    showAdminNotice('⚠️ Error de red detectado (Posible bloqueo del proveedor de internet).\n\nVamos a guardar una copia de respaldo en este navegador para que no pierdas tu trabajo.');
     
     let localProducts = JSON.parse(localStorage.getItem('nohva_local_products') || '[]');
     const existingIndex = localProducts.findIndex(p => p.id === productData.id);
@@ -1890,7 +1989,7 @@
     }
     localStorage.setItem('nohva_local_products', JSON.stringify(localProducts));
     
-    alert('✅ Producto guardado localmente en tu dispositivo como respaldo.');
+    showAdminNotice('✅ Producto guardado localmente en tu dispositivo como respaldo.');
     showMainMenu();
   }
 }
@@ -1957,7 +2056,14 @@
       if (!p) return;
 
       document.getElementById('editProductId').value = p.id;
-      document.getElementById('formTitleHeader').innerHTML = `<i class="fa-solid fa-pen-to-square"></i><span>Editar Artículo</span>`;
+      selectedPlatformInventoryId = p.platform_inventory_id || null;
+      const publicationSelect = document.getElementById('publicationInventorySelect');
+      if (publicationSelect) publicationSelect.value = selectedPlatformInventoryId || '';
+      const linkedItem = platformInventoryCache.find(item => String(item.id) === String(selectedPlatformInventoryId));
+      document.getElementById('publicationInventoryHint').textContent = linkedItem
+        ? `Producto vinculado: ${linkedItem.name}. Puedes cambiar la selección si corresponde.`
+        : 'Esta publicación no tiene un producto vinculado al inventario. Selecciona uno antes de guardar.';
+      document.getElementById('formTitleHeader').innerHTML = `<i class="fa-solid fa-pen-to-square"></i><span>Editar Publicación</span>`;
       document.getElementById('prodName').value = p.name;
       document.getElementById('prodLine').value = p.line;
       updateSubcatDropdown();
@@ -1975,13 +2081,13 @@
     }
 
     async function deleteProduct(id) {
-      if (confirm('¿Eliminar este artículo permanentemente?')) {
+      if (confirm('¿Eliminar esta publicación del catálogo? El producto y sus existencias en Nohva Platform NO se eliminarán.')) {
         const { error } = await supabaseClient.from('products').delete().eq('id', id);
         if (!error) {
           await loadAllDataFromSupabase();
           renderAdminProductList();
         } else {
-          alert("Error: " + error.message);
+          showAdminNotice("Error: " + error.message);
         }
       }
     }
