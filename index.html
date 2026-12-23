@@ -584,7 +584,7 @@
           
           ${gallery.length > 1 ? `
             <div class="flex gap-1.5 justify-center overflow-x-auto no-scrollbar mb-3 py-1">
-              ${gallery.map(img => `<img src="${img}" onclick="document.getElementById('modalMainImage').src='${img}'" class="w-12 h-12 object-cover rounded-lg border dark:border-gray-600 cursor-pointer hover:border-indigo-500">`).join('')}
+              ${gallery.map((img, index) => `<img src="${img}" onclick="setGalleryIndex(${index})" class="w-12 h-12 object-cover rounded-lg border dark:border-gray-600 cursor-pointer hover:border-indigo-500">`).join('')}
             </div>
           ` : ''}
 
