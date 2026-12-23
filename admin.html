@@ -789,7 +789,7 @@
   </div>
     let adminToastTimer = null;
     function showAdminNotice(message, type = 'success') {
-      const toast = document.getElementById('adminToast');
+      const textMessage = String(message);\n      if (type === 'success' && /(error|no se pudo|incorrect|insuficiente|superan el máximo|no se encontró|rechazó)/i.test(textMessage)) type = 'error';\n      else if (type === 'success' && /(atención|máximo|solo puedes|no puede|selecciona)/i.test(textMessage)) type = 'warning';\n      const toast = document.getElementById('adminToast');
       if (!toast) { console.log(message); return; }
       const icon = document.getElementById('adminToastIcon');
       document.getElementById('adminToastTitle').textContent = type === 'error' ? 'No se pudo completar' : type === 'warning' ? 'Atención' : '¡Listo!';
