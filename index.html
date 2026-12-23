@@ -697,7 +697,7 @@
       if (!main || !main.src) return;
       const viewerImg = document.getElementById('imageViewerImg');
       viewerImg.src = main.src;
-      viewerImg.alt = main.alt || '';
+      viewerImg.alt = main.alt || '';\n      setGalleryIndex(activeGalleryIndex);
       document.getElementById('imageViewer').classList.add('is-open');
       updateScrollLock();
     }
