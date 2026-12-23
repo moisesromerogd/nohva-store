@@ -847,7 +847,7 @@
 
         const { data: platformData, error: platformError } = await supabaseClient
           .from('platform_inventory')
-          .select('id,name,line,category,sale_price_usd,image_url,gallery,active,stock')
+          .select('id,name,category,sale_price_usd,image_url,gallery,active,stock')
           .eq('active', true)
           .order('name');
         if (platformError) {
@@ -1913,7 +1913,7 @@
 
   const productData = {
     id: id ? parseInt(id) : Date.now(),
-    platform_inventory_id: selectedPlatformInventoryId ? Number(selectedPlatformInventoryId) : null,
+    platform_inventory_id: selectedPlatformInventoryId ? String(selectedPlatformInventoryId) : null,
     line: document.getElementById('prodLine').value,
     category: document.getElementById('prodCategory').value,
     name: document.getElementById('prodName').value,
