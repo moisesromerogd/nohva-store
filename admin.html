@@ -140,6 +140,7 @@
         <i class="fa-solid fa-chevron-right text-gray-500 text-xs pointer-events-none"></i>
       </button>
 
+      <button type="button" onclick="showSection('promoPopupsSection')" class="w-full bg-gray-800 border border-gray-700 hover:border-fuchsia-500 rounded-2xl p-4 text-left flex items-center justify-between"><span><b class="text-sm">Pop-ups Promocionales</b><small class="block text-xs text-gray-400 mt-1">Diseña, guarda y activa alertas de ofertas</small></span><i class="fa-solid fa-bullhorn text-fuchsia-400"></i></button>
       <button type="button" onclick="showSection('editCategoriesSection')" class="w-full bg-gray-800 hover:bg-gray-750 border border-gray-700 hover:border-indigo-500 rounded-2xl p-4 text-left transition shadow-sm flex items-center justify-between group cursor-pointer">
         <div class="flex items-center gap-3.5 pointer-events-none">
           <div class="w-11 h-11 rounded-xl bg-emerald-600/20 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-lg font-bold">
@@ -487,6 +488,26 @@
       </div>
     </section>
 
+    <section id="promoPopupsSection" class="hidden space-y-4">
+      <button type="button" onclick="showMainMenu()" class="text-xs text-indigo-400 font-bold">← Volver al Menú Principal</button>
+      <div class="bg-gray-800 rounded-2xl p-4 border border-gray-700 space-y-3">
+        <h2 class="text-sm font-bold text-fuchsia-400">Crear / editar promoción emergente</h2>
+        <p class="text-[11px] text-gray-400">Guarda varias promociones y activa la que quieras. Solo una estará activa a la vez.</p>
+        <input type="hidden" id="promoPopupId">
+        <label class="block text-xs text-gray-300">Nombre interno<input id="promoName" class="mt-1 w-full bg-gray-700 rounded-lg p-2.5" placeholder="Promo de la semana"></label>
+        <label class="block text-xs text-gray-300">Título<input id="promoTitle" class="mt-1 w-full bg-gray-700 rounded-lg p-2.5" placeholder="¡Oferta especial!"></label>
+        <label class="block text-xs text-gray-300">Texto<textarea id="promoText" rows="3" class="mt-1 w-full bg-gray-700 rounded-lg p-2.5"></textarea></label>
+        <label class="block text-xs text-gray-300">Adjuntar arte terminado<input id="promoImageFile" type="file" accept="image/png,image/jpeg,image/webp" class="mt-1 block w-full text-xs"></label>
+        <label class="block text-xs text-gray-300">O foto del inventario<select id="promoInventorySelect" class="mt-1 w-full bg-gray-700 rounded-lg p-2.5"><option value="">-- Seleccionar producto --</option></select></label>
+        <label class="block text-xs text-gray-300">Texto del botón<input id="promoButtonText" value="Comprar aquí" class="mt-1 w-full bg-gray-700 rounded-lg p-2.5"></label>
+        <label class="block text-xs text-gray-300">Color del botón<input id="promoButtonColor" type="color" value="#c026d3" class="mt-1 h-10 w-full bg-gray-700 rounded-lg p-1"></label>
+        <label class="block text-xs text-gray-300">Enlace del botón<input id="promoButtonUrl" placeholder="https://..." class="mt-1 w-full bg-gray-700 rounded-lg p-2.5"></label>
+        <label class="block text-xs text-gray-300">Texto de pestaña al cerrar<input id="promoTeaser" value="Mira la promo de la semana" class="mt-1 w-full bg-gray-700 rounded-lg p-2.5"></label>
+        <div class="flex gap-2"><button type="button" onclick="savePromoPopup()" class="flex-1 bg-fuchsia-600 rounded-xl py-3 text-xs font-bold">Guardar promoción</button><button type="button" onclick="resetPromoPopupForm()" class="bg-gray-700 rounded-xl px-4 text-xs">Nueva</button></div>
+      </div>
+      <div class="bg-gray-800 rounded-2xl p-4 border border-gray-700 space-y-3"><h3 class="text-sm font-bold">Biblioteca de promociones</h3><div id="promoPopupList" class="space-y-2"></div></div>
+    </section>
+
     <!-- VISTA: EDITAR BANNER PROMOCIONAL -->
     <section id="editBannerSection" class="hidden space-y-4">
       <button type="button" onclick="showMainMenu()" class="text-xs text-indigo-400 hover:text-indigo-300 font-bold flex items-center gap-1.5 mb-2 cursor-pointer">
@@ -787,6 +808,7 @@
       updateInvSubcatDropdown();
       loadSavedBannerConfig();
       populateBannerProductSelect();
+      loadPromoPopups();
     });
 
     async function loadAllDataFromSupabase() {
@@ -949,6 +971,7 @@
       document.getElementById('registerSaleSection').classList.add('hidden');
       document.getElementById('editBannerSection').classList.add('hidden');
       document.getElementById('editCategoriesSection').classList.add('hidden');
+      document.getElementById('promoPopupsSection').classList.add('hidden');
 
       const target = document.getElementById(sectionId);
       if (target) target.classList.remove('hidden');
@@ -979,6 +1002,7 @@
       document.getElementById('registerSaleSection').classList.add('hidden');
       document.getElementById('editBannerSection').classList.add('hidden');
       document.getElementById('editCategoriesSection').classList.add('hidden');
+      document.getElementById('promoPopupsSection').classList.add('hidden');
       document.getElementById('mainMenuView').classList.remove('hidden');
     }
 
@@ -1992,6 +2016,14 @@
       renderPreviewCarousel();
       showSection('addProductSection');
     }
+
+    let promoPopupCache = [];
+    function populatePromoInventorySelect(){const s=document.getElementById('promoInventorySelect');if(s)s.innerHTML='<option value="">-- Seleccionar producto --</option>'+platformInventoryCache.map(p=>'<option value="'+p.id+'">'+String(p.name).replace(/</g,'&lt;')+'</option>').join('');}
+    async function loadPromoPopups(){populatePromoInventorySelect();const {data,error}=await supabaseClient.from('store_popups').select('*').order('updated_at',{ascending:false});const list=document.getElementById('promoPopupList');if(error){list.innerHTML='<p class="text-red-400 text-xs">Error al cargar promociones.</p>';return;}promoPopupCache=data||[];list.innerHTML=promoPopupCache.length?promoPopupCache.map(p=>'<div class="flex items-center justify-between gap-2 border border-gray-700 rounded-xl p-3"><div><b class="text-xs">'+String(p.name).replace(/</g,'&lt;')+'</b><p class="text-[10px] '+(p.active?'text-emerald-400':'text-gray-400')+'">'+(p.active?'Activa':'Desactivada')+'</p></div><div class="flex gap-1"><button onclick="editPromoPopup('+p.id+')" class="bg-gray-700 rounded-lg px-2 py-2 text-xs">Editar</button><button onclick="setPromoPopupActive('+p.id+','+(!p.active)+')" class="bg-fuchsia-700 rounded-lg px-2 py-2 text-xs">'+(p.active?'Desactivar':'Activar')+'</button></div></div>').join(''):'<p class="text-xs text-gray-400">Todavía no hay promociones guardadas.</p>';}
+    function resetPromoPopupForm(){['promoPopupId','promoName','promoTitle','promoText','promoButtonUrl'].forEach(id=>document.getElementById(id).value='');document.getElementById('promoButtonText').value='Comprar aquí';document.getElementById('promoButtonColor').value='#c026d3';document.getElementById('promoTeaser').value='Mira la promo de la semana';document.getElementById('promoImageFile').value='';document.getElementById('promoInventorySelect').value='';}
+    function editPromoPopup(id){const p=promoPopupCache.find(x=>Number(x.id)===Number(id));if(!p)return;const c=p.config||{};document.getElementById('promoPopupId').value=p.id;document.getElementById('promoName').value=p.name||'';document.getElementById('promoTitle').value=c.title||'';document.getElementById('promoText').value=c.text||'';document.getElementById('promoButtonText').value=c.buttonText||'Comprar aquí';document.getElementById('promoButtonColor').value=c.buttonColor||'#c026d3';document.getElementById('promoButtonUrl').value=c.buttonUrl||'';document.getElementById('promoTeaser').value=c.teaser||'Mira la promo de la semana';document.getElementById('promoInventorySelect').value=c.inventoryId||'';document.getElementById('promoImageFile').value='';}
+    async function savePromoPopup(){const name=document.getElementById('promoName').value.trim()||'Promoción';const inventoryId=document.getElementById('promoInventorySelect').value;const file=document.getElementById('promoImageFile').files[0];const old=promoPopupCache.find(x=>String(x.id)===document.getElementById('promoPopupId').value);let imageUrl=old?.config?.imageUrl||'';if(file){const ext=(file.name.split('.').pop()||'jpg').toLowerCase();const path='promotional-popups/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;const {error}=await supabaseClient.storage.from('products').upload(path,file,{upsert:false,contentType:file.type});if(error){showAdminNotice('No se pudo subir la imagen: '+error.message);return;}imageUrl=supabaseClient.storage.from('products').getPublicUrl(path).data.publicUrl;}else if(inventoryId){const item=platformInventoryCache.find(x=>String(x.id)===String(inventoryId));imageUrl=item?(item.image_url||(Array.isArray(item.gallery)?item.gallery[0]:'')):imageUrl;}const selectedItem=platformInventoryCache.find(x=>String(x.id)===String(inventoryId));let buttonUrl=document.getElementById('promoButtonUrl').value.trim();if(!buttonUrl&&selectedItem){buttonUrl='https://wa.me/584248966896?text='+encodeURIComponent('Hola, Nohva Store. Estoy interesado en '+selectedItem.name+'. ¿Tienen disponibilidad?');}else if(!buttonUrl){buttonUrl='https://wa.me/584248966896?text='+encodeURIComponent('Hola, Nohva Store. Quiero información sobre la promoción que vi en su tienda.');}const config={title:document.getElementById('promoTitle').value.trim(),text:document.getElementById('promoText').value.trim(),imageUrl,buttonText:document.getElementById('promoButtonText').value.trim()||'Comprar aquí',buttonColor:document.getElementById('promoButtonColor').value||'#c026d3',buttonUrl,teaser:document.getElementById('promoTeaser').value.trim()||'Mira la promo de la semana',inventoryId};const id=document.getElementById('promoPopupId').value;const q=id?await supabaseClient.from('store_popups').update({name,config,updated_at:new Date().toISOString()}).eq('id',id):await supabaseClient.from('store_popups').insert({name,config,active:false});if(q.error){showAdminNotice('No se pudo guardar: '+q.error.message);return;}showAdminNotice('Promoción guardada.');resetPromoPopupForm();await loadPromoPopups();}
+    async function setPromoPopupActive(id,active){if(active){const {error}=await supabaseClient.from('store_popups').update({active:false}).eq('active',true);if(error){showAdminNotice(error.message);return;}}const {error}=await supabaseClient.from('store_popups').update({active}).eq('id',id);if(error){showAdminNotice(error.message);return;}await loadPromoPopups();}
 
     async function deleteProduct(id) {
       if (confirm('¿Eliminar esta publicación del catálogo? El producto y sus existencias en Nohva Platform NO se eliminarán.')) {
