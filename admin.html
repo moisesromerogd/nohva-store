@@ -1181,7 +1181,7 @@
       previousView = 'main';
       document.getElementById('backButtonText').innerText = 'Volver al Menú Principal';
       document.getElementById('editProductId').value = '';
-      document.getElementById('formTitleHeader').innerHTML = `<i class="fa-solid fa-box-archive"></i><span>Añadir Producto Nuevo</span>`;
+      document.getElementById('formTitleHeader').innerHTML = `<i class="fa-solid fa-box-archive"></i><span>Crear Publicación</span>`;
       document.getElementById('productForm').reset();
       selectedPlatformInventoryId = null;
       const inventorySelect = document.getElementById('publicationInventorySelect');
@@ -2033,7 +2033,14 @@
       if (!p) return;
 
       document.getElementById('editProductId').value = p.id;
-      document.getElementById('formTitleHeader').innerHTML = `<i class="fa-solid fa-pen-to-square"></i><span>Editar Artículo</span>`;
+      selectedPlatformInventoryId = p.platform_inventory_id || null;
+      const publicationSelect = document.getElementById('publicationInventorySelect');
+      if (publicationSelect) publicationSelect.value = selectedPlatformInventoryId || '';
+      const linkedItem = platformInventoryCache.find(item => String(item.id) === String(selectedPlatformInventoryId));
+      document.getElementById('publicationInventoryHint').textContent = linkedItem
+        ? `Producto vinculado: ${linkedItem.name}. Puedes cambiar la selección si corresponde.`
+        : 'Esta publicación no tiene un producto vinculado al inventario. Selecciona uno antes de guardar.';
+      document.getElementById('formTitleHeader').innerHTML = `<i class="fa-solid fa-pen-to-square"></i><span>Editar Publicación</span>`;
       document.getElementById('prodName').value = p.name;
       document.getElementById('prodLine').value = p.line;
       updateSubcatDropdown();
