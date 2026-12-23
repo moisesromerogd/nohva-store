@@ -170,6 +170,13 @@
 
   <!-- LISTA DE PRODUCTOS -->
   <main class="max-w-md mx-auto px-4 mt-4">
+    <div class="flex items-center justify-between mb-3">
+      <span class="text-[11px] font-semibold text-gray-500 dark:text-gray-400">Visualización de productos</span>
+      <div class="flex items-center gap-1 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-1">
+        <button id="listViewBtn" type="button" onclick="setProductView(&quot;list&quot;)" aria-label="Ver en fila" class="px-3 py-1.5 rounded-md text-xs"><i class="fa-solid fa-list"></i></button>
+        <button id="gridViewBtn" type="button" onclick="setProductView(&quot;grid&quot;)" aria-label="Ver en mosaico" class="px-3 py-1.5 rounded-md text-xs"><i class="fa-solid fa-grip"></i></button>
+      </div>
+    </div>
     <div id="productList" class="space-y-3">
       <!-- Productos renderizados desde Supabase -->
     </div>
@@ -202,7 +209,7 @@
   <!-- VISOR DE FOTO EN GRANDE -->
   <div id="imageViewer" onclick="closeImageViewer()" class="modal-overlay fixed inset-0 bg-black/90 flex items-center justify-center p-3" style="z-index:60">
     <button type="button" onclick="closeImageViewer()" aria-label="Cerrar foto" class="absolute top-4 right-4 bg-white/15 hover:bg-white/25 text-white w-10 h-10 rounded-full flex items-center justify-center text-lg font-bold cursor-pointer" style="z-index:61">✕</button>
-    <img id="imageViewerImg" src="" alt="" onclick="event.stopPropagation()" class="modal-panel max-w-full object-contain rounded-lg select-none" style="max-height:90vh">
+    <img id="imageViewerImg" src="" alt="" onclick="event.stopPropagation()" ontouchstart="galleryTouchStart(event)" ontouchend="galleryTouchEnd(event)" class="modal-panel max-w-full object-contain rounded-lg select-none" style="max-height:90vh">
   </div>
 
   <script>
@@ -223,7 +230,7 @@
     let categoriesCache = {};
     let bannerConfigCache = null;
     let quantities = {};
-    let bannerLinkedProductId = '';
+    let bannerLinkedProductId = '';\n    let productViewMode = localStorage.getItem('nohva_product_view') || 'list';\n    let activeProductGallery = [];\n    let activeGalleryIndex = 0;\n    let galleryTouchStartX = null;
 
     const defaultCategoriesByLine = {
       tech: [
@@ -252,7 +259,7 @@
 
     async function loadDataFromSupabase() {
       try {
-        const { data: prodData } = await supabaseClient.from('products').select('*');
+        const { data: prodData } = await supabaseClient.from('catalog_products_live').select('*');
         if (prodData) {
           productsCache = prodData;
           productsCache.forEach(p => { if (!quantities[p.id]) quantities[p.id] = 1; });
@@ -427,7 +434,16 @@
 
     function updateQty(id, delta, event) {
       if (event) event.stopPropagation();
-      quantities[id] = Math.max(1, (quantities[id] || 1) + delta);
+      const product = productsCache.find(item => item.id === id);
+      const requested = Math.max(1, (quantities[id] || 1) + delta);
+      if (product && product.stock_tracked && Number.isFinite(Number(product.platform_stock))) {
+        quantities[id] = Math.min(requested, Math.max(1, Number(product.platform_stock)));
+        if (requested > Number(product.platform_stock)) {
+          alert('Disponibilidad actual: ' + product.platform_stock + ' unidad(es).');
+        }
+      } else {
+        quantities[id] = requested;
+      }
       renderProducts();
     }
 
@@ -447,10 +463,10 @@
       return { unitPriceUSD, unitPriceBS, totalPriceUSD, totalPriceBS, hasMayorDiscount };
     }
 
-    function renderProducts() {
+    function setProductView(mode) {\n      productViewMode = mode === 'grid' ? 'grid' : 'list';\n      localStorage.setItem('nohva_product_view', productViewMode);\n      renderProducts();\n    }\n\n    function updateProductViewButtons() {\n      const list = document.getElementById('listViewBtn');\n      const grid = document.getElementById('gridViewBtn');\n      if (!list || !grid) return;\n      list.className = 'px-3 py-1.5 rounded-md text-xs transition ' + (productViewMode === 'list' ? 'bg-indigo-600 text-white shadow' : 'text-gray-500 dark:text-gray-300');\n      grid.className = 'px-3 py-1.5 rounded-md text-xs transition ' + (productViewMode === 'grid' ? 'bg-indigo-600 text-white shadow' : 'text-gray-500 dark:text-gray-300');\n    }\n\n    function renderProducts() {
       const bcv = parseFloat(document.getElementById('bcvRate').value) || 36.5;
       const search = document.getElementById('searchInput').value.toLowerCase();
-      const listContainer = document.getElementById('productList');
+      const listContainer = document.getElementById('productList');\n      listContainer.className = productViewMode === 'grid' ? 'grid grid-cols-2 gap-3' : 'space-y-3';\n      updateProductViewButtons();
 
       const filtered = productsCache.filter(p => {
         const isActive = p.active !== false;
@@ -485,9 +501,9 @@
         }
 
         return `
-          <div onclick="openModal(${p.id})" class="bg-white dark:bg-gray-800 rounded-xl p-3 border border-gray-100 dark:border-gray-700/80 shadow-sm flex gap-3 items-center hover:border-indigo-200 dark:hover:border-indigo-500 transition cursor-pointer relative overflow-hidden">
+          <div onclick="openModal(${p.id})" class="bg-white dark:bg-gray-800 rounded-xl p-3 border border-gray-100 dark:border-gray-700/80 shadow-sm ${productViewMode === "grid" ? "flex flex-col items-stretch" : "flex gap-3 items-center"} hover:border-indigo-200 dark:hover:border-indigo-500 transition cursor-pointer relative overflow-hidden">
             
-            <div class="relative w-24 h-24 flex-shrink-0 bg-gray-50 dark:bg-gray-700 rounded-lg overflow-hidden border dark:border-gray-600">
+            <div class="relative ${productViewMode === "grid" ? "w-full h-36 mb-2" : "w-24 h-24 flex-shrink-0"} bg-gray-50 dark:bg-gray-700 rounded-lg overflow-hidden border dark:border-gray-600">
               <img src="${galleryImage}" alt="${p.name}" class="w-full h-full object-cover">
               ${p.discount ? `<span class="absolute top-1 left-1 bg-red-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">OFERTA</span>` : ''}
             </div>
@@ -552,7 +568,7 @@
       const { unitPriceUSD, unitPriceBS, totalPriceUSD, totalPriceBS, hasMayorDiscount } = calculateProductTotals(p, qty, bcv);
       const originalUnitPriceUSD = p.price.toFixed(2);
       const originalUnitPriceBS = (p.price * bcv).toFixed(2);
-      const gallery = p.gallery || [p.image];
+      const gallery = (Array.isArray(p.gallery) && p.gallery.length ? p.gallery : [p.image]).filter(Boolean);\n      activeProductGallery = gallery;\n      activeGalleryIndex = 0;
 
       let deliveryText = "Delivery Gratis en El Tigre";
       if (p.deliveryType === 'sitio_centrico') deliveryText = "Entrega en Sitio Céntrico";
@@ -562,13 +578,13 @@
       modalContent.innerHTML = `
         <div class="text-center">
           <div class="relative mb-2 cursor-zoom-in" onclick="openImageViewer()">
-            <img id="modalMainImage" src="${gallery[0]}" alt="${p.name}" class="w-full h-48 object-cover rounded-xl border dark:border-gray-700">
+            <img id="modalMainImage" src="${gallery[0]}" alt="${p.name}" ontouchstart="galleryTouchStart(event)" ontouchend="galleryTouchEnd(event)" class="w-full h-48 object-cover rounded-xl border dark:border-gray-700">
             <span class="absolute bottom-2 right-2 bg-black/55 text-white w-7 h-7 rounded-full flex items-center justify-center pointer-events-none"><i class="fa-solid fa-expand text-xs"></i></span>
           </div>
           
           ${gallery.length > 1 ? `
             <div class="flex gap-1.5 justify-center overflow-x-auto no-scrollbar mb-3 py-1">
-              ${gallery.map(img => `<img src="${img}" onclick="document.getElementById('modalMainImage').src='${img}'" class="w-12 h-12 object-cover rounded-lg border dark:border-gray-600 cursor-pointer hover:border-indigo-500">`).join('')}
+              ${gallery.map((img, index) => `<img src="${img}" onclick="setGalleryIndex(${index})" class="w-12 h-12 object-cover rounded-lg border dark:border-gray-600 cursor-pointer hover:border-indigo-500">`).join('')}
             </div>
           ` : ''}
 
@@ -629,7 +645,7 @@
       updateScrollLock();
     }
 
-    function closeModal() {
+    function setGalleryIndex(index) {\n      if (!activeProductGallery.length) return;\n      activeGalleryIndex = (index + activeProductGallery.length) % activeProductGallery.length;\n      const url = activeProductGallery[activeGalleryIndex];\n      const main = document.getElementById('modalMainImage');\n      const viewer = document.getElementById('imageViewerImg');\n      if (main) main.src = url;\n      if (viewer) viewer.src = url;\n      const counter = document.getElementById('imageViewerCounter');\n      if (counter) counter.textContent = (activeGalleryIndex + 1) + ' / ' + activeProductGallery.length;\n    }\n    function changeGalleryImage(direction) { if (activeProductGallery.length > 1) setGalleryIndex(activeGalleryIndex + direction); }\n    function galleryTouchStart(event) { galleryTouchStartX = event.changedTouches[0].clientX; }\n    function galleryTouchEnd(event) {\n      if (galleryTouchStartX === null) return;\n      const endX = event.changedTouches[0].clientX;\n      const delta = endX - galleryTouchStartX;\n      galleryTouchStartX = null;\n      if (Math.abs(delta) > 45) changeGalleryImage(delta < 0 ? 1 : -1);\n    }\n\n    function closeModal() {
       document.getElementById('productModal').classList.remove('is-open');
       updateScrollLock();
     }
@@ -651,7 +667,7 @@
 
     // Tecla Esc: cierra primero la foto grande, luego la ficha, luego el menú de secciones
     document.addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape') return;
+      if (e.key === 'ArrowRight') { changeGalleryImage(1); return; }\n      if (e.key === 'ArrowLeft') { changeGalleryImage(-1); return; }\n      if (e.key !== 'Escape') return;
       if (document.getElementById('imageViewer').classList.contains('is-open')) closeImageViewer();
       else if (document.getElementById('productModal').classList.contains('is-open')) closeModal();
       else if (document.getElementById('categoriesModal').classList.contains('is-open')) closeCategoriesModal();
@@ -694,7 +710,16 @@
     function buyWhatsApp(id, event) {
       if (event) event.stopPropagation();
       const p = productsCache.find(prod => prod.id === id);
+      if (!p) return;
       const qty = quantities[p.id] || 1;
+      if (p.stock_tracked && Number(p.platform_stock) <= 0) {
+        alert('Este producto aparece agotado por el momento. Escríbenos para consultar una reposición.');
+        return;
+      }
+      if (p.stock_tracked && qty > Number(p.platform_stock)) {
+        alert('Disponibilidad actual: ' + p.platform_stock + ' unidad(es). Ajusta la cantidad antes de continuar.');
+        return;
+      }
 
       let message = qty === 1 
         ? `Hola, Nohva Store 👋 Estoy interesado en adquirir el producto: *${p.name}*. ¿Tienen disponibilidad?`
