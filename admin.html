@@ -107,8 +107,8 @@
             <i class="fa-solid fa-list-check"></i>
           </div>
           <div>
-            <h3 class="font-bold text-sm text-white">Administrar Artículos Creados</h3>
-            <p class="text-xs text-gray-400 mt-0.5">Editar, cambiar precios y habilitar/deshabilitar</p>
+            <h3 class="font-bold text-sm text-white">Administrar Publicaciones</h3>
+            <p class="text-xs text-gray-400 mt-0.5">Editar, cambiar precios, publicar o retirar del catálogo</p>
           </div>
         </div>
         <i class="fa-solid fa-chevron-right text-gray-500 text-xs pointer-events-none"></i>
@@ -420,7 +420,7 @@
         <h2 class="text-sm font-bold text-amber-400 border-b border-gray-700 pb-2 flex items-center justify-between">
           <span class="flex items-center gap-2">
             <i class="fa-solid fa-list-check"></i>
-            <span>Administrar Artículos</span>
+            <span>Administrar Publicaciones</span>
           </span>
           <span id="totalItemsCount" class="text-[10px] bg-gray-700 px-2 py-0.5 rounded-full text-gray-300">0 ítems</span>
         </h2>
@@ -2061,7 +2061,7 @@
     }
 
     async function deleteProduct(id) {
-      if (confirm('¿Eliminar este artículo permanentemente?')) {
+      if (confirm('¿Eliminar esta publicación del catálogo? El producto y sus existencias en Nohva Platform NO se eliminarán.')) {
         const { error } = await supabaseClient.from('products').delete().eq('id', id);
         if (!error) {
           await loadAllDataFromSupabase();
