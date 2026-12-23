@@ -230,7 +230,11 @@
     let categoriesCache = {};
     let bannerConfigCache = null;
     let quantities = {};
-    let bannerLinkedProductId = '';\n    let productViewMode = localStorage.getItem('nohva_product_view') || 'list';\n    let activeProductGallery = [];\n    let activeGalleryIndex = 0;\n    let galleryTouchStartX = null;
+    let bannerLinkedProductId = '';
+    let productViewMode = localStorage.getItem('nohva_product_view') || 'list';
+    let activeProductGallery = [];
+    let activeGalleryIndex = 0;
+    let galleryTouchStartX = null;
 
     const defaultCategoriesByLine = {
       tech: [
@@ -463,10 +467,26 @@
       return { unitPriceUSD, unitPriceBS, totalPriceUSD, totalPriceBS, hasMayorDiscount };
     }
 
-    function setProductView(mode) {\n      productViewMode = mode === 'grid' ? 'grid' : 'list';\n      localStorage.setItem('nohva_product_view', productViewMode);\n      renderProducts();\n    }\n\n    function updateProductViewButtons() {\n      const list = document.getElementById('listViewBtn');\n      const grid = document.getElementById('gridViewBtn');\n      if (!list || !grid) return;\n      list.className = 'px-3 py-1.5 rounded-md text-xs transition ' + (productViewMode === 'list' ? 'bg-indigo-600 text-white shadow' : 'text-gray-500 dark:text-gray-300');\n      grid.className = 'px-3 py-1.5 rounded-md text-xs transition ' + (productViewMode === 'grid' ? 'bg-indigo-600 text-white shadow' : 'text-gray-500 dark:text-gray-300');\n    }\n\n    function renderProducts() {
+    function setProductView(mode) {
+      productViewMode = mode === 'grid' ? 'grid' : 'list';
+      localStorage.setItem('nohva_product_view', productViewMode);
+      renderProducts();
+    }
+
+    function updateProductViewButtons() {
+      const list = document.getElementById('listViewBtn');
+      const grid = document.getElementById('gridViewBtn');
+      if (!list || !grid) return;
+      list.className = 'px-3 py-1.5 rounded-md text-xs transition ' + (productViewMode === 'list' ? 'bg-indigo-600 text-white shadow' : 'text-gray-500 dark:text-gray-300');
+      grid.className = 'px-3 py-1.5 rounded-md text-xs transition ' + (productViewMode === 'grid' ? 'bg-indigo-600 text-white shadow' : 'text-gray-500 dark:text-gray-300');
+    }
+
+    function renderProducts() {
       const bcv = parseFloat(document.getElementById('bcvRate').value) || 36.5;
       const search = document.getElementById('searchInput').value.toLowerCase();
-      const listContainer = document.getElementById('productList');\n      listContainer.className = productViewMode === 'grid' ? 'grid grid-cols-2 gap-3' : 'space-y-3';\n      updateProductViewButtons();
+      const listContainer = document.getElementById('productList');
+      listContainer.className = productViewMode === 'grid' ? 'grid grid-cols-2 gap-3' : 'space-y-3';
+      updateProductViewButtons();
 
       const filtered = productsCache.filter(p => {
         const isActive = p.active !== false;
@@ -568,7 +588,8 @@
       const { unitPriceUSD, unitPriceBS, totalPriceUSD, totalPriceBS, hasMayorDiscount } = calculateProductTotals(p, qty, bcv);
       const originalUnitPriceUSD = p.price.toFixed(2);
       const originalUnitPriceBS = (p.price * bcv).toFixed(2);
-      const gallery = (Array.isArray(p.gallery) && p.gallery.length ? p.gallery : [p.image]).filter(Boolean);\n      activeProductGallery = gallery;\n      activeGalleryIndex = 0;
+      const gallery = (Array.isArray(p.gallery) && p.gallery.length ? p.gallery : [p.image]).filter(Boolean);\n      activeProductGallery = gallery;
+      activeGalleryIndex = 0;
 
       let deliveryText = "Delivery Gratis en El Tigre";
       if (p.deliveryType === 'sitio_centrico') deliveryText = "Entrega en Sitio Céntrico";
@@ -645,7 +666,28 @@
       updateScrollLock();
     }
 
-    function setGalleryIndex(index) {\n      if (!activeProductGallery.length) return;\n      activeGalleryIndex = (index + activeProductGallery.length) % activeProductGallery.length;\n      const url = activeProductGallery[activeGalleryIndex];\n      const main = document.getElementById('modalMainImage');\n      const viewer = document.getElementById('imageViewerImg');\n      if (main) main.src = url;\n      if (viewer) viewer.src = url;\n      const counter = document.getElementById('imageViewerCounter');\n      if (counter) counter.textContent = (activeGalleryIndex + 1) + ' / ' + activeProductGallery.length;\n    }\n    function changeGalleryImage(direction) { if (activeProductGallery.length > 1) setGalleryIndex(activeGalleryIndex + direction); }\n    function galleryTouchStart(event) { galleryTouchStartX = event.changedTouches[0].clientX; }\n    function galleryTouchEnd(event) {\n      if (galleryTouchStartX === null) return;\n      const endX = event.changedTouches[0].clientX;\n      const delta = endX - galleryTouchStartX;\n      galleryTouchStartX = null;\n      if (Math.abs(delta) > 45) changeGalleryImage(delta < 0 ? 1 : -1);\n    }\n\n    function closeModal() {
+    function setGalleryIndex(index) {
+      if (!activeProductGallery.length) return;
+      activeGalleryIndex = (index + activeProductGallery.length) % activeProductGallery.length;
+      const url = activeProductGallery[activeGalleryIndex];
+      const main = document.getElementById('modalMainImage');
+      const viewer = document.getElementById('imageViewerImg');
+      if (main) main.src = url;
+      if (viewer) viewer.src = url;
+      const counter = document.getElementById('imageViewerCounter');
+      if (counter) counter.textContent = (activeGalleryIndex + 1) + ' / ' + activeProductGallery.length;
+    }
+    function changeGalleryImage(direction) { if (activeProductGallery.length > 1) setGalleryIndex(activeGalleryIndex + direction); }
+    function galleryTouchStart(event) { galleryTouchStartX = event.changedTouches[0].clientX; }
+    function galleryTouchEnd(event) {
+      if (galleryTouchStartX === null) return;
+      const endX = event.changedTouches[0].clientX;
+      const delta = endX - galleryTouchStartX;
+      galleryTouchStartX = null;
+      if (Math.abs(delta) > 45) changeGalleryImage(delta < 0 ? 1 : -1);
+    }
+
+    function closeModal() {
       document.getElementById('productModal').classList.remove('is-open');
       updateScrollLock();
     }
@@ -667,7 +709,9 @@
 
     // Tecla Esc: cierra primero la foto grande, luego la ficha, luego el menú de secciones
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight') { changeGalleryImage(1); return; }\n      if (e.key === 'ArrowLeft') { changeGalleryImage(-1); return; }\n      if (e.key !== 'Escape') return;
+      if (e.key === 'ArrowRight') { changeGalleryImage(1); return; }
+      if (e.key === 'ArrowLeft') { changeGalleryImage(-1); return; }
+      if (e.key !== 'Escape') return;
       if (document.getElementById('imageViewer').classList.contains('is-open')) closeImageViewer();
       else if (document.getElementById('productModal').classList.contains('is-open')) closeModal();
       else if (document.getElementById('categoriesModal').classList.contains('is-open')) closeCategoriesModal();
