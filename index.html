@@ -209,7 +209,7 @@
   <!-- VISOR DE FOTO EN GRANDE -->
   <div id="imageViewer" onclick="closeImageViewer()" class="modal-overlay fixed inset-0 bg-black/90 flex items-center justify-center p-3" style="z-index:60">
     <button type="button" onclick="closeImageViewer()" aria-label="Cerrar foto" class="absolute top-4 right-4 bg-white/15 hover:bg-white/25 text-white w-10 h-10 rounded-full flex items-center justify-center text-lg font-bold cursor-pointer" style="z-index:61">✕</button>
-    <img id="imageViewerImg" src="" alt="" onclick="event.stopPropagation()" class="modal-panel max-w-full object-contain rounded-lg select-none" style="max-height:90vh">
+    <img id="imageViewerImg" src="" alt="" onclick="event.stopPropagation()" ontouchstart="galleryTouchStart(event)" ontouchend="galleryTouchEnd(event)" class="modal-panel max-w-full object-contain rounded-lg select-none" style="max-height:90vh">
   </div>
 
   <script>
@@ -568,7 +568,7 @@
       const { unitPriceUSD, unitPriceBS, totalPriceUSD, totalPriceBS, hasMayorDiscount } = calculateProductTotals(p, qty, bcv);
       const originalUnitPriceUSD = p.price.toFixed(2);
       const originalUnitPriceBS = (p.price * bcv).toFixed(2);
-      const gallery = p.gallery || [p.image];
+      const gallery = (Array.isArray(p.gallery) && p.gallery.length ? p.gallery : [p.image]).filter(Boolean);\n      activeProductGallery = gallery;\n      activeGalleryIndex = 0;
 
       let deliveryText = "Delivery Gratis en El Tigre";
       if (p.deliveryType === 'sitio_centrico') deliveryText = "Entrega en Sitio Céntrico";
@@ -578,7 +578,7 @@
       modalContent.innerHTML = `
         <div class="text-center">
           <div class="relative mb-2 cursor-zoom-in" onclick="openImageViewer()">
-            <img id="modalMainImage" src="${gallery[0]}" alt="${p.name}" class="w-full h-48 object-cover rounded-xl border dark:border-gray-700">
+            <img id="modalMainImage" src="${gallery[0]}" alt="${p.name}" ontouchstart="galleryTouchStart(event)" ontouchend="galleryTouchEnd(event)" class="w-full h-48 object-cover rounded-xl border dark:border-gray-700">
             <span class="absolute bottom-2 right-2 bg-black/55 text-white w-7 h-7 rounded-full flex items-center justify-center pointer-events-none"><i class="fa-solid fa-expand text-xs"></i></span>
           </div>
           
@@ -645,7 +645,7 @@
       updateScrollLock();
     }
 
-    function closeModal() {
+    function setGalleryIndex(index) {\n      if (!activeProductGallery.length) return;\n      activeGalleryIndex = (index + activeProductGallery.length) % activeProductGallery.length;\n      const url = activeProductGallery[activeGalleryIndex];\n      const main = document.getElementById('modalMainImage');\n      const viewer = document.getElementById('imageViewerImg');\n      if (main) main.src = url;\n      if (viewer) viewer.src = url;\n      const counter = document.getElementById('imageViewerCounter');\n      if (counter) counter.textContent = (activeGalleryIndex + 1) + ' / ' + activeProductGallery.length;\n    }\n    function changeGalleryImage(direction) { if (activeProductGallery.length > 1) setGalleryIndex(activeGalleryIndex + direction); }\n    function galleryTouchStart(event) { galleryTouchStartX = event.changedTouches[0].clientX; }\n    function galleryTouchEnd(event) {\n      if (galleryTouchStartX === null) return;\n      const endX = event.changedTouches[0].clientX;\n      const delta = endX - galleryTouchStartX;\n      galleryTouchStartX = null;\n      if (Math.abs(delta) > 45) changeGalleryImage(delta < 0 ? 1 : -1);\n    }\n\n    function closeModal() {
       document.getElementById('productModal').classList.remove('is-open');
       updateScrollLock();
     }
@@ -667,7 +667,7 @@
 
     // Tecla Esc: cierra primero la foto grande, luego la ficha, luego el menú de secciones
     document.addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape') return;
+      if (e.key === 'ArrowRight') { changeGalleryImage(1); return; }\n      if (e.key === 'ArrowLeft') { changeGalleryImage(-1); return; }\n      if (e.key !== 'Escape') return;
       if (document.getElementById('imageViewer').classList.contains('is-open')) closeImageViewer();
       else if (document.getElementById('productModal').classList.contains('is-open')) closeModal();
       else if (document.getElementById('categoriesModal').classList.contains('is-open')) closeCategoriesModal();
