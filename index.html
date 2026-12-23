@@ -252,7 +252,7 @@
 
     async function loadDataFromSupabase() {
       try {
-        const { data: prodData } = await supabaseClient.from('products').select('*');
+        const { data: prodData } = await supabaseClient.from('catalog_products_live').select('*');
         if (prodData) {
           productsCache = prodData;
           productsCache.forEach(p => { if (!quantities[p.id]) quantities[p.id] = 1; });
@@ -427,7 +427,16 @@
 
     function updateQty(id, delta, event) {
       if (event) event.stopPropagation();
-      quantities[id] = Math.max(1, (quantities[id] || 1) + delta);
+      const product = productsCache.find(item => item.id === id);
+      const requested = Math.max(1, (quantities[id] || 1) + delta);
+      if (product && product.stock_tracked && Number.isFinite(Number(product.platform_stock))) {
+        quantities[id] = Math.min(requested, Math.max(1, Number(product.platform_stock)));
+        if (requested > Number(product.platform_stock)) {
+          alert('Disponibilidad actual: ' + product.platform_stock + ' unidad(es).');
+        }
+      } else {
+        quantities[id] = requested;
+      }
       renderProducts();
     }
 
@@ -694,7 +703,16 @@
     function buyWhatsApp(id, event) {
       if (event) event.stopPropagation();
       const p = productsCache.find(prod => prod.id === id);
+      if (!p) return;
       const qty = quantities[p.id] || 1;
+      if (p.stock_tracked && Number(p.platform_stock) <= 0) {
+        alert('Este producto aparece agotado por el momento. Escríbenos para consultar una reposición.');
+        return;
+      }
+      if (p.stock_tracked && qty > Number(p.platform_stock)) {
+        alert('Disponibilidad actual: ' + p.platform_stock + ' unidad(es). Ajusta la cantidad antes de continuar.');
+        return;
+      }
 
       let message = qty === 1 
         ? `Hola, Nohva Store 👋 Estoy interesado en adquirir el producto: *${p.name}*. ¿Tienen disponibilidad?`
