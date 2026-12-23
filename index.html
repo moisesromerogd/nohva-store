@@ -590,7 +590,8 @@
       const { unitPriceUSD, unitPriceBS, totalPriceUSD, totalPriceBS, hasMayorDiscount } = calculateProductTotals(p, qty, bcv);
       const originalUnitPriceUSD = p.price.toFixed(2);
       const originalUnitPriceBS = (p.price * bcv).toFixed(2);
-      const gallery = (Array.isArray(p.gallery) && p.gallery.length ? p.gallery : [p.image]).filter(Boolean);\n      activeProductGallery = gallery;
+      const gallery = (Array.isArray(p.gallery) && p.gallery.length ? p.gallery : [p.image]).filter(Boolean);
+      activeProductGallery = gallery;
       activeGalleryIndex = 0;
 
       let deliveryText = "Delivery Gratis en El Tigre";
@@ -699,7 +700,8 @@
       if (!main || !main.src) return;
       const viewerImg = document.getElementById('imageViewerImg');
       viewerImg.src = main.src;
-      viewerImg.alt = main.alt || '';\n      setGalleryIndex(activeGalleryIndex);
+      viewerImg.alt = main.alt || '';
+      setGalleryIndex(activeGalleryIndex);
       document.getElementById('imageViewer').classList.add('is-open');
       updateScrollLock();
     }
