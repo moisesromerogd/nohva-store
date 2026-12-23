@@ -787,6 +787,7 @@
   <div id="adminToast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] hidden w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-indigo-400/30 bg-gray-900/95 text-white shadow-2xl backdrop-blur p-4">
     <div class="flex items-start gap-3"><div id="adminToastIcon" class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-check"></i></div><div class="min-w-0 flex-1"><p id="adminToastTitle" class="font-bold text-sm">Listo</p><p id="adminToastMessage" class="text-xs text-gray-300 mt-1 whitespace-pre-line"></p></div><button type="button" onclick="hideAdminToast()" class="text-gray-400 hover:text-white">✕</button></div>
   </div>
+  <script>
     let adminToastTimer = null;
     function showAdminNotice(message, type = 'success') {
       const textMessage = String(message);
@@ -804,7 +805,6 @@
       adminToastTimer = setTimeout(hideAdminToast, 4200);
     }
     function hideAdminToast() { const toast = document.getElementById('adminToast'); if (toast) toast.classList.add('hidden'); }
-  <script>
     // Configuración oficial de Supabase con cabecera global para Netlify
     const SUPABASE_URL = 'https://hnqjmbgztgkfzienptiy.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhucWptYmd6dGdrZnppZW5wdGl5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI2ODUyNTIsImV4cCI6MjEwODI2MTI1Mn0.JIHC8MmoDiSVwuzbxiUXxa1uurtozu8VLBbm0d7nCGc';
