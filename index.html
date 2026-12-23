@@ -258,6 +258,8 @@
 
       setCommercialLine('tech');
       fetchBCVRate();
+      // Actualizar la tasa automáticamente cada 15 minutos mientras la tienda esté abierta.
+      setInterval(fetchBCVRate, 15 * 60 * 1000);
       await loadDataFromSupabase();
     };
 
