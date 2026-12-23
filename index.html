@@ -64,6 +64,10 @@
       opacity: 1;
       transform: translateY(0);
     }
+    .nohva-promo-teaser{position:fixed;right:14px;bottom:18px;z-index:55;border:1px solid #e9d5ff;background:#701a75;color:white;border-radius:999px;padding:10px 15px;font-size:12px;font-weight:800;box-shadow:0 8px 28px #0002;max-width:calc(100vw - 28px)}
+    .nohva-promo-card{width:min(92vw,420px);max-height:88vh;overflow:auto;background:white;color:#111827;border-radius:22px;box-shadow:0 24px 80px #0005}
+    .nohva-promo-card img{width:100%;max-height:260px;object-fit:cover}
+    .nohva-promo-close{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;background:#111827cc;color:white;font-size:20px}
     @media (prefers-reduced-motion: reduce) {
       .modal-overlay, .modal-panel, .sheet-panel { transition-duration: 0.01s !important; }
     }
@@ -212,6 +216,15 @@
     <img id="imageViewerImg" src="" alt="" onclick="event.stopPropagation()" ontouchstart="galleryTouchStart(event)" ontouchend="galleryTouchEnd(event)" class="modal-panel max-w-full object-contain rounded-lg select-none" style="max-height:90vh">
   </div>
 
+  <button id="promoPopupTeaser" class="nohva-promo-teaser hidden" type="button" onclick="openPromoPopup()">Mira la promo de la semana</button>
+  <div id="promoPopupOverlay" class="modal-overlay fixed inset-0 z-[70] bg-black/65 flex items-center justify-center p-4" onclick="if(event.target===this)closePromoPopup()">
+    <div class="nohva-promo-card modal-panel relative">
+      <button type="button" class="nohva-promo-close" aria-label="Cerrar promoción" onclick="closePromoPopup()">×</button>
+      <img id="promoPopupImage" src="" alt="Promoción" class="hidden">
+      <div class="p-5 text-center"><p class="text-[10px] font-extrabold uppercase tracking-widest text-fuchsia-600 mb-2">Promoción especial</p><h2 id="promoPopupTitle" class="text-xl font-black"></h2><p id="promoPopupText" class="text-sm text-gray-600 mt-2 whitespace-pre-line"></p><a id="promoPopupButton" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex mt-5 bg-fuchsia-600 text-white font-bold rounded-xl px-6 py-3 text-sm">Comprar aquí</a></div>
+    </div>
+  </div>
+
   <script>
     // Configuración oficial de Supabase con cabecera global para Netlify
     const SUPABASE_URL = 'https://hnqjmbgztgkfzienptiy.supabase.co';
@@ -261,7 +274,13 @@
       // Actualizar la tasa automáticamente cada 15 minutos mientras la tienda esté abierta.
       setInterval(fetchBCVRate, 15 * 60 * 1000);
       await loadDataFromSupabase();
+      await loadActivePromoPopup();
     };
+
+    let activePromoPopup = null;
+    async function loadActivePromoPopup(){try{const {data,error}=await supabaseClient.from('store_popups').select('id,config').eq('active',true).order('updated_at',{ascending:false}).limit(1).maybeSingle();if(error||!data||!data.config)return;activePromoPopup=data;const c=data.config;const teaser=document.getElementById('promoPopupTeaser');teaser.textContent=c.teaser||'Mira la promo de la semana';teaser.classList.remove('hidden');document.getElementById('promoPopupTitle').textContent=c.title||'¡Oferta especial!';document.getElementById('promoPopupText').textContent=c.text||'';const img=document.getElementById('promoPopupImage');if(c.imageUrl){img.src=c.imageUrl;img.classList.remove('hidden');}const link=document.getElementById('promoPopupButton');link.textContent=c.buttonText||'Comprar aquí';const raw=String(c.buttonUrl||'').trim();if(raw&&(/^https?:\/\//i.test(raw)||raw.startsWith('/'))){link.href=raw;link.classList.remove('hidden');}else{link.classList.add('hidden');}if(!sessionStorage.getItem('nohva_promo_seen_'+data.id)){sessionStorage.setItem('nohva_promo_seen_'+data.id,'1');openPromoPopup();}}catch(err){console.warn('No se pudo cargar el pop-up:',err);}}
+    function openPromoPopup(){if(activePromoPopup)document.getElementById('promoPopupOverlay').classList.add('is-open');updateScrollLock();}
+    function closePromoPopup(){document.getElementById('promoPopupOverlay').classList.remove('is-open');updateScrollLock();}
 
     async function loadDataFromSupabase() {
       try {
