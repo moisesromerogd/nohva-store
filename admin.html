@@ -368,6 +368,7 @@
               <div>
                 <label class="block font-medium text-gray-300 mb-1">¿Está en Oferta?</label>
                 <select id="prodDiscount" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white">
+                  <option value="">-- Seleccionar --</option>
                   <option value="false">No</option>
                   <option value="true">Sí (Etiqueta OFERTA)</option>
                 </select>
@@ -377,6 +378,7 @@
             <div>
               <label class="block font-medium text-gray-300 mb-1">Condición de Entrega:</label>
               <select id="prodDeliveryType" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-indigo-500">
+                <option value="">-- Seleccionar condición --</option>
                 <option value="delivery_gratis">🚚 Incluye Delivery Gratis</option>
                 <option value="sitio_centrico">📍 Entrega en sitio céntrico</option>
                 <option value="sin_delivery">📦 Sin delivery / Retiro en tienda</option>
@@ -1231,7 +1233,8 @@
       const categorySelect = document.getElementById('prodCategory');
       if ([...categorySelect.options].some(option => option.value === inferred.category)) categorySelect.value = inferred.category;
       document.getElementById('prodPrice').value = item.sale_price_usd ?? '';
-      document.getElementById('prodDiscount').value = 'false';
+      document.getElementById('prodDiscount').value = '';
+      document.getElementById('prodDeliveryType').value = '';
 
       let gallery = [];
       if (Array.isArray(item.gallery)) gallery = item.gallery.filter(Boolean);
