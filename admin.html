@@ -88,27 +88,14 @@
     <div id="mainMenuView" class="space-y-3">
       <p class="text-xs text-gray-400 font-medium uppercase tracking-wider mb-2">Selecciona una opción para gestionar:</p>
 
-      <button type="button" onclick="showSection('registerSaleSection')" class="w-full bg-gradient-to-r from-emerald-900/40 to-gray-800 hover:border-emerald-500 border border-emerald-600/50 rounded-2xl p-4 text-left transition shadow-sm flex items-center justify-between group cursor-pointer">
-        <div class="flex items-center gap-3.5 pointer-events-none">
-          <div class="w-11 h-11 rounded-xl bg-emerald-600/20 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-lg font-bold">
-            <i class="fa-solid fa-cash-register"></i>
-          </div>
-          <div>
-            <h3 class="font-bold text-sm text-white">Registrar Venta / Historial</h3>
-            <p class="text-xs text-gray-400 mt-0.5">Escanea, cobra y revisa el registro de ventas</p>
-          </div>
-        </div>
-        <i class="fa-solid fa-chevron-right text-gray-500 text-xs pointer-events-none"></i>
-      </button>
-
       <button type="button" onclick="openAddProductModal()" class="w-full bg-gray-800 hover:bg-gray-750 border border-gray-700 hover:border-indigo-500 rounded-2xl p-4 text-left transition shadow-sm flex items-center justify-between group cursor-pointer">
         <div class="flex items-center gap-3.5 pointer-events-none">
           <div class="w-11 h-11 rounded-xl bg-indigo-600/20 border border-indigo-500/30 text-indigo-400 flex items-center justify-center text-lg font-bold">
             <i class="fa-solid fa-cart-plus"></i>
           </div>
           <div>
-            <h3 class="font-bold text-sm text-white">Añadir Artículo / Producto</h3>
-            <p class="text-xs text-gray-400 mt-0.5">Hasta 10 fotos, precios, delivery y descripciones</p>
+            <h3 class="font-bold text-sm text-white">Crear Publicación</h3>
+            <p class="text-xs text-gray-400 mt-0.5">Selecciona un producto del inventario y prepara su ficha para el catálogo</p>
           </div>
         </div>
         <i class="fa-solid fa-chevron-right text-gray-500 text-xs pointer-events-none"></i>
@@ -318,14 +305,22 @@
       <div class="bg-gray-800 rounded-2xl p-4 border border-gray-700 shadow-sm space-y-4">
         <h2 id="formTitleHeader" class="text-sm font-bold text-indigo-400 border-b border-gray-700 pb-2 flex items-center gap-2">
           <i class="fa-solid fa-box-archive"></i>
-          <span>Añadir Producto Nuevo</span>
+          <span>Crear Publicación</span>
         </h2>
 
         <form id="productForm" onsubmit="handleProductSubmit(event)" class="space-y-4 text-xs">
           <input type="hidden" id="editProductId" value="">
 
+          <div class="space-y-2 p-3 rounded-xl bg-indigo-950/30 border border-indigo-500/30">
+            <label for="publicationInventorySelect" class="block font-semibold text-indigo-300">1. Selecciona un producto del inventario de Nohva Platform:</label>
+            <select id="publicationInventorySelect" onchange="loadPlatformProductForPublication(this.value)" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2.5 text-white">
+              <option value="">-- Seleccionar producto del inventario --</option>
+            </select>
+            <p id="publicationInventoryHint" class="text-[10px] text-gray-400">Los datos disponibles se cargarán automáticamente. Podrás completar o corregir los campos de la publicación sin modificar el inventario.</p>
+          </div>
+
           <div class="space-y-2">
-            <label class="block font-medium text-gray-300">Imágenes del Producto (Máximo 10):</label>
+            <label class="block font-medium text-gray-300">2. Fotos para la publicación (máximo 10):</label>
             <p class="text-[10px] text-emerald-400 font-bold bg-emerald-950/60 border border-emerald-800 px-2.5 py-1 rounded-lg inline-block">
               ⚡ Máximo 5 MB por imagen • JPG / PNG / WEBP recomendado
             </p>
@@ -406,7 +401,7 @@
 
           <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl transition shadow-md flex items-center justify-center gap-2 cursor-pointer">
             <i class="fa-solid fa-floppy-disk"></i>
-            <span>Guardar Producto en Supabase</span>
+            <span>Guardar Publicación en el Catálogo</span>
           </button>
         </form>
       </div>
@@ -799,6 +794,8 @@
     });
 
     let uploadedImages = [];
+    let platformInventoryCache = [];
+    let selectedPlatformInventoryId = null;
     let currentAdminLine = 'tech';
     let currentAdminCategory = 'all';
     let currentInvLine = 'tech';
@@ -847,6 +844,19 @@
       try {
         const { data: pData } = await supabaseClient.from('products').select('*');
         if (pData) productsCache = pData;
+
+        const { data: platformData, error: platformError } = await supabaseClient
+          .from('platform_inventory')
+          .select('id,name,line,category,sale_price_usd,image_url,gallery,active,stock')
+          .eq('active', true)
+          .order('name');
+        if (platformError) {
+          console.error('No se pudo cargar platform_inventory:', platformError);
+          platformInventoryCache = [];
+        } else {
+          platformInventoryCache = platformData || [];
+          populatePublicationInventorySelect();
+        }
 
         const { data: iData } = await supabaseClient.from('inventory').select('*');
         if (iData) inventoryCache = iData;
@@ -1173,10 +1183,67 @@
       document.getElementById('editProductId').value = '';
       document.getElementById('formTitleHeader').innerHTML = `<i class="fa-solid fa-box-archive"></i><span>Añadir Producto Nuevo</span>`;
       document.getElementById('productForm').reset();
+      selectedPlatformInventoryId = null;
+      const inventorySelect = document.getElementById('publicationInventorySelect');
+      if (inventorySelect) inventorySelect.value = '';
+      const inventoryHint = document.getElementById('publicationInventoryHint');
+      if (inventoryHint) inventoryHint.textContent = 'Los datos disponibles se cargarán automáticamente. Podrás completar o corregir los campos de la publicación sin modificar el inventario.';
       uploadedImages = [];
       renderPreviewCarousel();
       updateSubcatDropdown();
       showSection('addProductSection');
+    }
+
+    function populatePublicationInventorySelect() {
+      const select = document.getElementById('publicationInventorySelect');
+      if (!select) return;
+      const current = select.value;
+      select.innerHTML = '<option value="">-- Seleccionar producto del inventario --</option>' +
+        platformInventoryCache.map(item => {
+          const price = Number(item.sale_price_usd);
+          return `<option value="${item.id}">${item.name || 'Producto sin nombre'} — ${Number.isFinite(price) ? price.toFixed(2) : '—'} · Stock: ${item.stock ?? '—'}</option>`;
+        }).join('');
+      if (current && platformInventoryCache.some(item => String(item.id) === String(current))) select.value = current;
+    }
+
+    function inferPublicationCategory(item) {
+      const text = (String(item.category || '') + ' ' + String(item.name || '')).toLowerCase();
+      if (/beauty|belleza|skincare|cuidado/.test(text)) return { line: 'skincare', category: /kit/.test(text) ? 'kits' : 'unidades' };
+      if (/aud[ií]fono|airpod|micr[oó]fono|intercomunicador|kz castor/.test(text)) return { line: 'tech', category: 'audifonos' };
+      if (/smartwatch|reloj/.test(text)) return { line: 'tech', category: 'relojes' };
+      if (/gaming|mouse|teclado|gatillo/.test(text)) return { line: 'tech', category: 'gaming' };
+      if (/carro|auto|veh[ií]culo|soporte/.test(text)) return { line: 'tech', category: 'auto' };
+      if (/cargador|powerbank|adaptador/.test(text)) return { line: 'tech', category: 'cargadores' };
+      return { line: 'tech', category: 'accesorios' };
+    }
+
+    function loadPlatformProductForPublication(id) {
+      selectedPlatformInventoryId = id || null;
+      const item = platformInventoryCache.find(row => String(row.id) === String(id));
+      if (!item) {
+        document.getElementById('publicationInventoryHint').textContent = 'Selecciona un producto para cargar sus datos.';
+        return;
+      }
+      const inferred = inferPublicationCategory(item);
+      document.getElementById('prodName').value = item.name || '';
+      document.getElementById('prodLine').value = inferred.line;
+      updateSubcatDropdown();
+      const categorySelect = document.getElementById('prodCategory');
+      if ([...categorySelect.options].some(option => option.value === inferred.category)) categorySelect.value = inferred.category;
+      document.getElementById('prodPrice').value = item.sale_price_usd ?? '';
+      document.getElementById('prodDiscount').value = 'false';
+
+      let gallery = [];
+      if (Array.isArray(item.gallery)) gallery = item.gallery.filter(Boolean);
+      else if (typeof item.gallery === 'string' && item.gallery.trim()) {
+        try { const parsed = JSON.parse(item.gallery); gallery = Array.isArray(parsed) ? parsed.filter(Boolean) : []; }
+        catch (_) { gallery = item.gallery.split(',').map(x => x.trim()).filter(Boolean); }
+      }
+      if (item.image_url && !gallery.includes(item.image_url)) gallery.unshift(item.image_url);
+      uploadedImages = gallery.slice(0, 10);
+      renderPreviewCarousel();
+      document.getElementById('publicationInventoryHint').textContent =
+        `Producto vinculado: ${item.name}. ${uploadedImages.length} foto(s) encontradas. Elige la principal y añade otras si lo deseas.`;
     }
 
     function populateBannerProductSelect() {
@@ -1795,6 +1862,13 @@
       event.target.value = '';
     }
 
+    function setPrimaryImage(index) {
+      if (index < 0 || index >= uploadedImages.length) return;
+      const [selected] = uploadedImages.splice(index, 1);
+      uploadedImages.unshift(selected);
+      renderPreviewCarousel();
+    }
+
     function removeImage(index) {
       uploadedImages.splice(index, 1);
       renderPreviewCarousel();
@@ -1811,9 +1885,9 @@
       emptyState.classList.add('hidden');
       carousel.classList.remove('hidden');
       let html = uploadedImages.map((imgSrc, idx) => `
-        <div class="relative w-24 h-24 flex-shrink-0 bg-gray-800 rounded-xl overflow-hidden border border-gray-600 shadow-sm">
-          <img src="${imgSrc}" class="w-full h-full object-cover">
-          ${idx === 0 ? `<span class="absolute top-1 left-1 bg-indigo-600 text-white text-[8px] font-extrabold px-1.5 py-0.5 rounded">Principal</span>` : ''}
+        <div class="relative w-24 h-24 flex-shrink-0 bg-gray-800 rounded-xl overflow-hidden border-2 ${idx === 0 ? 'border-indigo-400' : 'border-gray-600'} shadow-sm">
+          <img src="${imgSrc}" onclick="setPrimaryImage(${idx})" title="Toca para usar como foto principal" class="w-full h-full object-cover cursor-pointer">
+          ${idx === 0 ? `<span class="absolute top-1 left-1 bg-indigo-600 text-white text-[8px] font-extrabold px-1.5 py-0.5 rounded">Principal</span>` : `<button type="button" onclick="setPrimaryImage(${idx})" class="absolute bottom-1 left-1 bg-gray-900/90 text-white text-[8px] px-1.5 py-1 rounded">Hacer principal</button>`}
           <button type="button" onclick="removeImage(${idx})" class="absolute top-1 right-1 bg-red-600 text-white w-5 h-5 rounded-full text-[10px] font-bold">✕</button>
         </div>
       `).join('');
@@ -1830,7 +1904,8 @@
 
    async function handleProductSubmit(e) {
   e.preventDefault();
-  if (uploadedImages.length === 0) return alert('Adjunta al menos 1 imagen.');
+  if (!selectedPlatformInventoryId) return alert('Primero selecciona un producto del inventario de Nohva Platform.');
+  if (uploadedImages.length === 0) return alert('El producto seleccionado no tiene fotos. Añade al menos una imagen para la publicación.');
 
   const id = document.getElementById('editProductId').value;
   const currentUser = localStorage.getItem('nohva_current_user') || 'Admin';
@@ -1838,6 +1913,7 @@
 
   const productData = {
     id: id ? parseInt(id) : Date.now(),
+    platform_inventory_id: selectedPlatformInventoryId ? Number(selectedPlatformInventoryId) : null,
     line: document.getElementById('prodLine').value,
     category: document.getElementById('prodCategory').value,
     name: document.getElementById('prodName').value,
