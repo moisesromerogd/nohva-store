@@ -95,6 +95,49 @@
     }));
   }
 
+  async function listExpenses() {
+    requireSession();
+    if (!window.nohvaIsOwner || !window.nohvaIsOwner()) {
+      throw new Error('Solo los propietarios pueden consultar los gastos.');
+    }
+    return unwrap(client()
+      .from('platform_expenses')
+      .select('id,name,amount_usd,category,created_at')
+      .order('created_at', { ascending: false }));
+  }
+
+  async function createExpense(expense) {
+    requireSession();
+    if (!window.nohvaIsOwner || !window.nohvaIsOwner()) {
+      throw new Error('Solo los propietarios pueden registrar gastos.');
+    }
+    const name = String(expense && expense.name || '').trim();
+    const amount = Number(expense && expense.amountUsd);
+    const category = String(expense && expense.category || 'Otros').trim() || 'Otros';
+    if (!name || !Number.isFinite(amount) || amount <= 0) {
+      throw new Error('Indica un concepto y un monto válido mayor que cero.');
+    }
+    return unwrap(client()
+      .from('platform_expenses')
+      .insert({ name, amount_usd: amount, category })
+      .select('id,name,amount_usd,category,created_at')
+      .single());
+  }
+
+  async function deleteExpense(expenseId) {
+    requireSession();
+    if (!window.nohvaIsOwner || !window.nohvaIsOwner()) {
+      throw new Error('Solo los propietarios pueden eliminar gastos.');
+    }
+    if (!expenseId) throw new Error('No se indicó el gasto.');
+    return unwrap(client()
+      .from('platform_expenses')
+      .delete()
+      .eq('id', expenseId)
+      .select('id')
+      .single());
+  }
+
   async function listProfiles() {
     requireSession();
     if (!window.nohvaIsOwner()) throw new Error('Solo los propietarios pueden administrar usuarios.');
@@ -263,7 +306,8 @@
     requireSession();
     const products = await listInventory();
     const rows = await listSales({limit:250});
-    return { products, sales: (rows || []).map(mapDatabaseSale) };
+    const expenses = window.nohvaIsOwner && window.nohvaIsOwner() ? await listExpenses() : [];
+    return { products, sales: (rows || []).map(mapDatabaseSale), expenses };
   }
 
   window.NohvaData = Object.freeze({
@@ -279,6 +323,9 @@
     listSales,
     createSale,
     addPayment,
-    listProfiles
+    listProfiles,
+    listExpenses,
+    createExpense,
+    deleteExpense
   });
 })();
