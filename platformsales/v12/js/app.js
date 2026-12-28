@@ -111,6 +111,7 @@ window.onload = async function(){
     const platformData = await window.NohvaData.loadPlatformData();
     products = platformData.products;
     sales = platformData.sales;
+    expenses = (platformData.expenses || []).map(e => ({ id: e.id, name: e.name, amt: Number(e.amount_usd) || 0, cat: e.category || 'Otros' }));
     const knownCategories = new Set(categories.map(item => item.name));
     products.forEach(product => {
       if (product.category && !knownCategories.has(product.category)) {
